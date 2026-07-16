@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hardware Wallets · Bitcoin, Otro Dinero</title>
+<script>(function(){try{if(localStorage.getItem('autocustodia-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+<style>
+/* ============================================================
+   BITCOIN, OTRO DINERO — Design tokens
+   Style reference: bitaxe.org — black/red hacker-schematic look,
+   monospace throughout, blocky condensed display headlines,
+   blueprint dot-grid panels, bracket-nav, underscore link leaders.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:        #000000;
+  --bg-panel:  #070b14;
+  --bg-raised: #0b0f18;
+
+  --ink:       #f3f4f7;
+  --ink-dim:   #8d94a6;
+  --ink-faint: #4d5568;
+
+  --line:      #1c2331;
+  --line-dot:  #2b3548;
+
+  --red:       #d4021b;
+  --red-dim:   #7a0512;
+  --red-soft:  #1f0508;
+
+  --blue:      #4d7ea8;
+  --blue-soft: #0b1420;
+
+  --bg-nav:    rgba(0,0,0,0.94);
+
+  --f-display: 'Big Shoulders Display', sans-serif;
+  --f-mono:    'IBM Plex Mono', monospace;
+
+  --maxw: 1160px;
+}
+
+html[data-theme="light"]{
+  --bg:        #ffffff;
+  --bg-panel:  #f4f5f7;
+  --bg-raised: #fafafa;
+
+  --ink:       #14161f;
+  --ink-dim:   #4b5262;
+  --ink-faint: #8a90a0;
+
+  --line:      #e2e5ea;
+  --line-dot:  #cfd3da;
+
+  --red:       #d4021b;
+  --red-dim:   #b8021a;
+  --red-soft:  #fdeceb;
+
+  --blue:      #2f6690;
+  --blue-soft: #eaf1f7;
+  --bg-nav:    rgba(255,255,255,0.94);
+}
+html[data-theme="light"] .brand,
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3{ color:var(--ink); }
+html[data-theme="light"] .cta-banner h2{ text-shadow:none; }
+html[data-theme="light"] .wallet-card:hover{ box-shadow:0 8px 24px rgba(20,22,31,0.08); }
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; }
+body{
+  background:var(--bg);
+  color:var(--ink-dim);
+  font-family:var(--f-mono);
+  font-size:15.5px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+img{ max-width:100%; display:block; }
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; }
+
+:focus-visible{
+  outline:2px solid var(--red);
+  outline-offset:3px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+}
+
+.wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; }
+
+/* ---------- Nav ---------- */
+.site-nav{
+  position:sticky; top:0; z-index:50;
+  background:var(--bg-nav);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.site-nav .wrap{
+  display:flex; align-items:center; justify-content:space-between;
+  height:68px; gap:12px; max-width:1400px;
+}
+.brand{
+  font-family:var(--f-mono); font-weight:700; font-size:15px;
+  letter-spacing:0.03em; color:var(--ink); text-transform:uppercase;
+  display:flex; align-items:center; gap:8px; white-space:nowrap; flex-shrink:0;
+}
+.brand .dot{
+  width:8px; height:8px; background:var(--red); flex-shrink:0;
+}
+.nav-links{ display:flex; gap:0; align-items:center; }
+.nav-links a{
+  font-family:var(--f-mono); font-size:11px; font-weight:500; letter-spacing:0.02em;
+  color:var(--ink-dim); padding:9px 9px; text-transform:uppercase; white-space:nowrap;
+  transition:color .15s ease;
+}
+.nav-links a::before{ content:'['; color:var(--red-dim); margin-right:3px; transition:color .15s ease; }
+.nav-links a::after{ content:']'; color:var(--red-dim); margin-left:3px; transition:color .15s ease; }
+.nav-links a:hover{ color:var(--ink); }
+.nav-links a:hover::before, .nav-links a:hover::after{ color:var(--red); }
+.nav-links a.active{ color:var(--red); }
+.nav-links a.active::before, .nav-links a.active::after{ color:var(--red); }
+.nav-cta{
+  font-family:var(--f-mono); font-weight:600; font-size:12.5px; letter-spacing:0.02em;
+  background:var(--red); color:#fff !important; padding:10px 16px; text-transform:uppercase;
+  white-space:nowrap; transition:background .15s ease;
+}
+.nav-cta:hover{ background:#a80115; }
+.nav-toggle{ display:none; }
+.theme-toggle{
+  display:flex; align-items:center; justify-content:center;
+  width:36px; height:36px; margin-left:8px;
+  background:transparent; border:1px solid var(--line-dot); color:var(--ink-dim);
+  font-size:15px; cursor:pointer; transition:border-color .15s ease, color .15s ease;
+  flex-shrink:0;
+}
+.theme-toggle:hover{ border-color:var(--red); color:var(--red); }
+
+@media (max-width:1400px){
+  .nav-cta{ display:none; }
+  .nav-links{
+    position:absolute; top:68px; left:0; right:0;
+    background:var(--bg); border-bottom:1px solid var(--line);
+    flex-direction:column; align-items:stretch; padding:10px;
+    display:none;
+  }
+  .nav-links.open{ display:flex; }
+  .nav-links a{ padding:13px 14px; }
+  .nav-toggle{
+    display:flex; align-items:center; justify-content:center;
+    background:var(--bg-panel); border:1px solid var(--line);
+    color:var(--ink); width:38px; height:38px; font-size:16px;
+  }
+  .nav-toggle:hover{ border-color:var(--red); color:var(--red); }
+}
+
+/* ---------- Type ---------- */
+.kicker{
+  font-family:var(--f-mono); font-size:12.5px; font-weight:500; letter-spacing:0.05em;
+  color:var(--ink-dim); text-transform:uppercase;
+}
+.kicker::before{ content:'// '; color:var(--red); }
+.rule{
+  width:34px; height:2px; background:var(--red);
+  margin:14px 0 18px;
+}
+.section-head.center .rule{ margin-left:auto; margin-right:auto; }
+h1,h2,h3{ font-family:var(--f-display); font-weight:800; color:var(--ink); text-transform:uppercase; letter-spacing:0.01em; }
+h1{ font-size:clamp(36px,5.2vw,60px); line-height:1.02; }
+h2{ font-size:clamp(26px,3.4vw,36px); line-height:1.08; }
+h3{ font-size:19px; letter-spacing:0.01em; }
+p{ color:var(--ink-dim); }
+p.lead{ font-size:16.5px; color:var(--ink-dim); max-width:56ch; }
+.mono{ font-family:var(--f-mono); }
+.accent-box{ border:1px solid var(--red); padding:0 10px; display:inline-block; }
+.slashes{ color:var(--red); font-weight:800; letter-spacing:2px; }
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--f-mono); font-size:13.5px; font-weight:600; letter-spacing:0.03em; text-transform:uppercase;
+  padding:14px 24px; border:1px solid var(--red);
+  color:#fff; background:var(--red);
+  transition:background .12s ease, border-color .12s ease;
+}
+.btn:hover{ background:#a80115; border-color:#a80115; }
+.btn.ghost{
+  background:transparent; color:var(--ink); border-color:var(--line-dot);
+}
+.btn.ghost:hover{ border-color:var(--ink); }
+
+/* ---------- Sections / cards ---------- */
+section{ padding:88px 0; border-bottom:1px solid var(--line); }
+section:last-of-type{ border-bottom:none; }
+section.alt{ background:var(--bg-panel); background-image:radial-gradient(var(--line-dot) 1px, transparent 1px); background-size:26px 26px; }
+
+.card{
+  background:var(--bg-raised);
+  border:1px solid var(--line);
+  padding:28px;
+}
+
+.grid{ display:grid; gap:0; }
+.grid-4{ grid-template-columns:repeat(4,1fr); }
+.grid-5{ grid-template-columns:repeat(5,1fr); }
+.grid-6{ grid-template-columns:repeat(3,1fr); }
+.grid-2{ grid-template-columns:repeat(2,1fr); gap:0; }
+@media (max-width:980px){ .grid-4{ grid-template-columns:repeat(2,1fr); } .grid-5{ grid-template-columns:repeat(3,1fr); } .grid-6{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:620px){ .grid-4,.grid-2,.grid-5,.grid-6{ grid-template-columns:1fr; } }
+
+/* ---------- Table of contents (long pages) ---------- */
+.toc{ display:flex; flex-wrap:wrap; gap:0; border:1px solid var(--line-dot); }
+.toc a{
+  font-family:var(--f-mono); font-size:12.5px; font-weight:600; letter-spacing:0.02em; text-transform:uppercase;
+  color:var(--ink-dim); padding:14px 20px; border-right:1px dashed var(--line-dot);
+  transition:color .12s ease, background .12s ease;
+}
+.toc a:last-child{ border-right:none; }
+.toc a:hover{ color:var(--red); background:var(--bg-raised); }
+.toc a .n{ color:var(--red); margin-right:6px; }
+@media (max-width:700px){ .toc a{ border-right:none; border-bottom:1px dashed var(--line-dot); width:100%; } }
+
+.wallet-anchor-head{ display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+.wallet-anchor-head .device-num{ font-family:var(--f-mono); color:var(--red); font-size:14px; }
+
+/* ---------- Wallet cards (landing) ---------- */
+.wallet-card{
+  position:relative;
+  background:var(--bg); border:1px solid var(--line-dot);
+  overflow:hidden;
+  transition:border-color .15s ease;
+}
+.wallet-card:hover{ border-color:var(--red); }
+.wallet-card .code{
+  font-family:var(--f-mono); font-size:11.5px; font-weight:700; color:var(--bg);
+  background:var(--ink); letter-spacing:0.06em; text-transform:uppercase;
+  padding:9px 20px; display:block;
+}
+.wallet-card .body{ padding:22px 22px 24px; }
+.wallet-card h3{ margin:0 0 10px; font-size:24px; }
+.wallet-card p{ font-size:14px; margin-bottom:18px; }
+.wallet-card .tags{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:22px; }
+.tag{
+  font-family:var(--f-mono); font-size:10.5px; font-weight:500;
+  color:var(--ink-dim); padding:3px 0;
+}
+.tag::before{ content:'['; color:var(--red-dim); }
+.tag::after{ content:']'; color:var(--red-dim); }
+.wallet-card a.enter{
+  font-family:var(--f-mono); font-size:12.5px; font-weight:600; color:var(--ink);
+  display:flex; align-items:center; gap:10px; text-transform:uppercase; letter-spacing:0.03em;
+}
+.wallet-card a.enter .fill{ flex:1; border-bottom:1px dashed var(--line-dot); }
+.wallet-card a.enter .arrow{ color:var(--red); transition:transform .15s ease; }
+.wallet-card:hover a.enter .arrow{ transform:translateX(3px); }
+.wallet-card:hover a.enter{ color:var(--red); }
+
+/* ---------- Step blocks ---------- */
+.step{
+  display:grid; grid-template-columns:80px 1fr; gap:24px;
+  padding:32px 0; border-top:1px solid var(--line);
+}
+.step:first-of-type{ border-top:none; }
+.step .num{
+  font-family:var(--f-mono); font-size:13px; font-weight:600; color:var(--red);
+  padding-top:4px;
+}
+.step .num .of{ color:var(--ink-faint); }
+.step h3{ margin-bottom:10px; }
+.step p{ margin-bottom:10px; }
+.step ul.checklist{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+.step ul.checklist li{
+  font-size:14px; color:var(--ink); padding-left:26px; position:relative;
+  font-family:var(--f-mono);
+}
+.step ul.checklist li::before{
+  content:'x'; position:absolute; left:0; top:0; width:16px; height:16px;
+  border:1px solid var(--red); color:var(--red);
+  font-size:10px; line-height:14px; text-align:center; font-weight:700;
+}
+@media (max-width:620px){ .step{ grid-template-columns:1fr; gap:8px; } }
+
+/* ---------- Callouts ---------- */
+.callout{
+  padding:20px 22px; font-size:14px;
+  border:1px solid var(--line); background:var(--bg-raised); margin:18px 0;
+  border-left:3px solid var(--blue);
+}
+.callout.paper{
+  background:var(--blue-soft); border-color:var(--line); border-left-color:var(--blue);
+}
+.callout.paper strong{ color:var(--ink); }
+.callout.warn{
+  background:var(--red-soft); border-color:var(--line); border-left-color:var(--red);
+}
+.callout.warn .label{ color:var(--red); }
+.callout.verify{
+  background:var(--bg-raised); border-color:var(--line); border-left-color:var(--ink-dim);
+}
+.callout.verify .label{ color:var(--ink); }
+.callout .label{
+  font-family:var(--f-mono); font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
+  display:block; margin-bottom:8px; color:var(--blue);
+}
+.callout .label::before{ content:'[ '; }
+.callout .label::after{ content:' ]'; }
+
+/* ---------- Tables ---------- */
+table{ width:100%; border-collapse:collapse; font-size:14px; font-family:var(--f-mono); }
+thead th{
+  font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;
+  color:var(--ink-faint); text-align:left; padding:12px 14px; border-bottom:1px solid var(--line-dot);
+}
+tbody td{ padding:15px 14px; border-bottom:1px solid var(--line); color:var(--ink-dim); vertical-align:top; }
+tbody td:first-child{ color:var(--ink); font-weight:600; }
+tbody tr:last-child td{ border-bottom:none; }
+.pill{
+  display:inline-block; font-family:var(--f-mono); font-size:11px; font-weight:600; padding:2px 0;
+  color:var(--ink-dim);
+}
+.pill::before{ content:'['; color:var(--ink-faint); }
+.pill::after{ content:']'; color:var(--ink-faint); }
+.pill.yes{ color:var(--red); }
+.pill.yes::before, .pill.yes::after{ color:var(--red-dim); }
+.pill.no{ color:var(--ink-faint); }
+
+/* ---------- Spec strip (legacy, kept for compact use) ---------- */
+.spec-strip{
+  display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--line-dot);
+  background:var(--bg);
+}
+.spec-strip div{ padding:18px 20px; border-right:1px dashed var(--line-dot); }
+.spec-strip div:last-child{ border-right:none; }
+.spec-strip .k{ font-family:var(--f-mono); font-size:11px; text-transform:uppercase; color:var(--ink-faint); letter-spacing:0.05em; display:block; margin-bottom:8px; }
+.spec-strip .v{ font-family:var(--f-mono); font-size:14.5px; font-weight:600; color:var(--ink); }
+@media (max-width:700px){ .spec-strip{ grid-template-columns:repeat(2,1fr); } .spec-strip div:nth-child(2){ border-right:none; } }
+
+/* ---------- Feature grid (icon + label + description cards) ---------- */
+.feature-grid{
+  display:grid; border:1px solid var(--line-dot); background:var(--bg);
+}
+.feature-grid.with-lead{ grid-template-columns:1.05fr 1fr 1fr; }
+@media (max-width:820px){ .feature-grid.with-lead{ grid-template-columns:1fr 1fr; } }
+@media (max-width:560px){ .feature-grid.with-lead{ grid-template-columns:1fr; } }
+.feature-grid.cols-4{ grid-template-columns:repeat(4,1fr); }
+@media (max-width:820px){ .feature-grid.cols-4{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px){ .feature-grid.cols-4{ grid-template-columns:1fr; } }
+
+.lead-cell{
+  padding:34px 30px; display:flex; flex-direction:column; justify-content:center;
+  border-right:1px dashed var(--line-dot);
+  grid-row:1 / 3;
+}
+.lead-cell h3{ font-size:25px; margin-bottom:14px; }
+.lead-cell p{ font-size:14px; }
+.lead-cell p + p{ margin-top:12px; }
+@media (max-width:560px){ .lead-cell{ border-right:none; border-bottom:1px dashed var(--line-dot); } }
+
+.feature-cell{
+  padding:28px 26px; border-right:1px dashed var(--line-dot); border-bottom:1px dashed var(--line-dot);
+}
+.feature-cell.no-r{ border-right:none; }
+.feature-cell.no-b{ border-bottom:none; }
+@media (max-width:820px){ .feature-cell.no-r{ border-right:1px dashed var(--line-dot); } .feature-cell:nth-child(even){ border-right:none; } }
+@media (max-width:560px){ .feature-cell{ border-right:none !important; } }
+
+.ficon{
+  width:34px; height:34px; border:1px solid var(--line-dot);
+  display:flex; align-items:center; justify-content:center; color:var(--red);
+  margin-bottom:16px;
+}
+.ficon svg{ width:18px; height:18px; }
+.feature-cell h4{
+  font-family:var(--f-mono); font-size:13.5px; font-weight:700; color:var(--ink);
+  text-transform:uppercase; letter-spacing:0.03em; margin-bottom:10px;
+}
+.feature-cell p{ font-size:13.5px; line-height:1.6; }
+
+/* ---------- Seed grid (signature element) ---------- */
+.seed-grid{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  background:var(--line);
+  border:1px solid var(--line-dot);
+}
+@media (max-width:700px){ .seed-grid{ grid-template-columns:repeat(3,1fr); } }
+@media (max-width:460px){ .seed-grid{ grid-template-columns:repeat(2,1fr); } }
+.seed-slot{
+  background:var(--bg); padding:11px 12px;
+  display:flex; align-items:center; gap:9px;
+  font-family:var(--f-mono); font-size:13px;
+}
+.seed-slot .n{ color:var(--ink-faint); font-size:11px; width:16px; text-align:right; flex-shrink:0; }
+.seed-slot .w{ color:var(--ink-faint); letter-spacing:0.02em; }
+.seed-slot.filled{ background:var(--red-soft); }
+.seed-slot.filled .w{ color:var(--red); font-weight:600; }
+
+/* ---------- Footer ---------- */
+footer{ padding:44px 0; background:var(--bg); border-top:1px solid var(--line); }
+footer .wrap{
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+}
+footer a{ color:var(--ink-dim); font-weight:500; font-size:13px; font-family:var(--f-mono); transition:color .15s ease; }
+footer a:hover{ color:var(--red); }
+footer p{ font-family:var(--f-mono); font-size:12px; color:var(--ink-faint); letter-spacing:0.02em; }
+footer .footer-credit{
+  justify-content:center; margin-top:24px; padding-top:24px; border-top:1px dashed var(--line-dot);
+}
+footer .footer-credit a{ color:var(--ink-dim); font-weight:700; }
+footer .footer-credit a:hover{ color:var(--red); }
+
+/* ---------- Hero ---------- */
+.hero{
+  padding:90px 0 84px; position:relative; overflow:hidden;
+  background-image:radial-gradient(var(--line) 1px, transparent 1px);
+  background-size:24px 24px;
+  background-position:-12px -12px;
+}
+.hero-grid{
+  display:grid; grid-template-columns:0.85fr 1.15fr; gap:56px; align-items:center;
+}
+@media (max-width:900px){ .hero-grid{ grid-template-columns:1fr; } }
+.hero-content .kicker{ margin-bottom:16px; }
+.hero-content h1{ margin-bottom:22px; }
+.hero-content p.lead{ margin-bottom:32px; }
+.hero-actions{ display:flex; gap:12px; flex-wrap:wrap; }
+.hero-visual{
+  background:var(--bg); border:1px solid var(--line-dot); padding:26px;
+  position:relative;
+}
+.hero-visual::before,.hero-visual::after{
+  content:'+'; position:absolute; color:var(--ink-faint); font-size:14px; line-height:1;
+}
+.hero-visual::before{ top:8px; left:8px; }
+.hero-visual::after{ bottom:8px; right:8px; }
+
+/* ---------- Bottom CTA banner ---------- */
+.cta-banner{ padding:100px 0; text-align:left; }
+.cta-banner h2{
+  font-size:clamp(34px,6vw,64px); line-height:1; margin-bottom:26px;
+  text-shadow:0 0 30px rgba(243,244,247,0.25);
+}
+.cta-bar{ height:3px; background:var(--ink); margin-bottom:34px; position:relative; }
+.cta-bar::before{ content:''; position:absolute; left:0; top:-3px; width:9px; height:9px; background:var(--ink); }
+.cta-frame{ border:1px solid var(--line-dot); padding:18px; position:relative; }
+.cta-frame::before,.cta-frame::after{ content:''; position:absolute; width:14px; height:14px; border:1px solid var(--ink-faint); }
+.cta-frame::before{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+.cta-frame::after{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+.cta-frame a{
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  font-family:var(--f-mono); font-size:14px; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink);
+  padding:14px; border:1px solid var(--line-dot);
+}
+.cta-frame a:hover{ border-color:var(--red); color:var(--red); }
+
+/* Utility */
+.mt-8{ margin-top:8px; } .mt-16{margin-top:16px;} .mt-24{margin-top:24px;} .mt-40{margin-top:40px;}
+.center{ text-align:center; }
+.section-head{ max-width:640px; margin-bottom:52px; }
+.section-head.center{ max-width:640px; margin-left:auto; margin-right:auto; text-align:center; }
+.section-head p{ margin-top:14px; }
+
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="dot"></span>BITCOIN, OTRO DINERO</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="historia.html">Historia</a>
+      <a href="bitcoin.html">Bitcoin</a>
+      <a href="lightning.html">Lightning</a>
+      <a href="autocustodia.html">Autocustodia</a>
+      <a href="otras-wallets.html">Otras</a>
+      <a href="hardware-wallets.html" class="active">Hardware</a>
+      <a href="escritorio.html">Escritorio</a>
+      <a href="nodo.html">Nodo</a>
+      <a href="semilla-offline.html">Semilla</a>
+    </div>
+    <a href="index.html#explora" class="nav-cta">Explorar</a>
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button">☀</button>
+    <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+</nav>
+
+
+<section style="padding-top:64px; padding-bottom:48px;">
+  <div class="wrap">
+    <div class="kicker">Otra forma de autocustodia</div>
+    <div class="rule"></div>
+    <h1>Hardware Wallets</h1>
+    <p class="lead mt-16">Dispositivos dedicados, sin internet, cuya única función es guardar tu llave privada y firmar transacciones. Aquí exploramos seis de los más usados: qué los hace distintos, cómo configurarlos, y con qué software se conectan.</p>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="toc">
+      <a href="#coldcard"><span class="n">00</span>Coldcard</a>
+      <a href="#trezor"><span class="n">01</span>Trezor Safe 5</a>
+      <a href="#seedsigner"><span class="n">02</span>SeedSigner</a>
+      <a href="#jade"><span class="n">03</span>Jade</a>
+      <a href="#bitbox02"><span class="n">04</span>BitBox02</a>
+      <a href="#keystone"><span class="n">05</span>Keystone 3 Pro</a>
+    </div>
+  </div>
+</section>
+
+<section id="coldcard">
+  <div class="wrap">
+    <div class="wallet-anchor-head">
+      <span class="device-num">// 00</span>
+      <h2>Coldcard</h2>
+    </div>
+    <p class="lead mt-16">El firmante para quien no quiere que su llave privada toque jamás un cable de datos. Todo el flujo puede completarse por microSD, sin USB ni Bluetooth.</p>
+
+    <div class="feature-grid cols-4 mt-32">
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"></path></svg></div>
+        <h4>Air-gapped</h4>
+        <p>Firma por microSD o USB sin exponer la llave a un ordenador con internet.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9"></path><path d="M16 7l3 3"></path><path d="M13 10l2 2"></path></svg></div>
+        <h4>Código abierto</h4>
+        <p>Firmware y hardware auditables por cualquiera, sin caja negra.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"></circle></svg></div>
+        <h4>Entropía por dados</h4>
+        <p>Combina el generador interno con tiradas físicas para tu semilla.</p>
+      </div>
+      <div class="feature-cell no-b no-r" style="grid-column:span 1;">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
+        <h4>PIN de coacción</h4>
+        <p>Wallet señuelo y borrado de emergencia si te obligan a desbloquear.</p>
+      </div>
+    </div>
+
+    <div class="kicker mt-40">Puesta en marcha</div>
+    <div class="rule"></div>
+
+    <div class="step">
+      <div class="num"><span class="of">01 /</span> 07</div>
+      <div>
+        <h3>Verifica la autenticidad</h3>
+        <p>Antes de encender el dispositivo, revisa que la bolsa antimanipulación esté intacta y compara el código de verificación impreso con la herramienta de comprobación de Coinkite. Un Coldcard nunca llega pre-configurado ni con una semilla ya escrita.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">02 /</span> 07</div>
+      <div>
+        <h3>Enciende e inicia "New Wallet"</h3>
+        <p>Con pilas AAA o por USB, enciende el equipo y selecciona la opción de crear una wallet nueva. Elige entre 12 o 24 palabras: 24 palabras ofrecen más entropía y es la opción recomendada para fondos que planeas custodiar a largo plazo.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">03 /</span> 07</div>
+      <div>
+        <h3>Genera la semilla</h3>
+        <p>El generador de números aleatorios interno crea la frase. Si quieres añadir tu propia entropía, Coldcard permite tirar un dado físico varias veces e introducir los resultados antes de que el dispositivo derive la frase final.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">04 /</span> 07</div>
+      <div>
+        <h3>Escribe y confirma el respaldo</h3>
+        <p>Anota las palabras en la tarjeta incluida o, mejor aún, en una placa de metal resistente al fuego. El propio Coldcard te pedirá repetir algunas palabras al azar para confirmar que el respaldo es correcto antes de continuar.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">05 /</span> 07</div>
+      <div>
+        <h3>Configura el PIN</h3>
+        <p>El PIN de Coldcard tiene dos partes (prefijo y sufijo) y muestra "palabras anti-phishing" para confirmar que estás hablando con tu dispositivo genuino. Opcionalmente, define un PIN de coacción que abre una wallet señuelo y un "brick PIN" que borra el dispositivo si alguien te obliga a desbloquearlo.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">06 /</span> 07</div>
+      <div>
+        <h3>Conecta tu software de wallet</h3>
+        <p>Coldcard no tiene app móvil propia: se combina con software de escritorio. Exporta el archivo público (xpub) por microSD para mantener el aislamiento total, o conecta por USB si prefieres comodidad.</p>
+        <table class="mt-16">
+          <thead><tr><th>Software</th><th>Vía</th><th>Ideal para</th></tr></thead>
+          <tbody>
+            <tr><td>Sparrow Wallet</td><td>microSD o USB</td><td>Uso diario, PSBT, coin control</td></tr>
+            <tr><td>Specter Desktop</td><td>microSD o USB</td><td>Wallets multisig con nodo propio</td></tr>
+            <tr><td>Electrum (build Coldcard)</td><td>USB</td><td>Usuarios avanzados</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">07 /</span> 07</div>
+      <div>
+        <h3>Recibe tus primeros satoshis</h3>
+        <p>En Sparrow (u otra app conectada), abre la pestaña "Receive" y genera una dirección nueva. Antes de compartirla, pide a Coldcard que la muestre en su propia pantalla y compara carácter por carácter.</p>
+        <ul class="checklist">
+          <li>Genera la dirección desde el software</li>
+          <li>Muestra la misma dirección en la pantalla del Coldcard</li>
+          <li>Compara ambas antes de copiar o compartir el QR</li>
+          <li>Envía primero una cantidad pequeña de prueba</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="trezor" class="alt">
+  <div class="wrap">
+    <div class="wallet-anchor-head">
+      <span class="device-num">// 01</span>
+      <h2>Trezor Safe 5</h2>
+    </div>
+    <p class="lead mt-16">La wallet de hardware más veterana del mercado. Prioriza una interfaz pulida y consistente a través de Trezor Suite, manteniendo la firma siempre dentro del dispositivo.</p>
+
+    <div class="feature-grid cols-4 mt-32">
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1"></rect><path d="M8 20h8M12 16v4"></path></svg></div>
+        <h4>USB nativo</h4>
+        <p>Se conecta por cable a Trezor Suite, sin necesidad de tarjetas SD.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9"></path><path d="M16 7l3 3"></path><path d="M13 10l2 2"></path></svg></div>
+        <h4>Código abierto</h4>
+        <p>Hardware y firmware auditables, con una comunidad activa.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg></div>
+        <h4>Shamir Backup</h4>
+        <p>Divide tu semilla en partes: ninguna por sí sola revela los fondos.</p>
+      </div>
+      <div class="feature-cell no-b no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
+        <h4>PIN por rejilla</h4>
+        <p>Introduce el PIN en una rejilla aleatoria, inmune a keyloggers.</p>
+      </div>
+    </div>
+
+    <div class="kicker mt-40">Puesta en marcha</div>
+    <div class="rule"></div>
+
+    <div class="step">
+      <div class="num"><span class="of">01 /</span> 07</div>
+      <div>
+        <h3>Verifica el sello de fábrica</h3>
+        <p>Comprueba el sello holográfico de la caja según el modelo. Trezor nunca envía un dispositivo con una semilla preexistente ni con el PIN ya configurado.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">02 /</span> 07</div>
+      <div>
+        <h3>Instala Trezor Suite</h3>
+        <p>Descarga Trezor Suite (app de escritorio o versión web) únicamente desde el dominio oficial. Conecta el dispositivo por USB y sigue el asistente inicial, que instalará el firmware más reciente si el equipo llega vacío.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">03 /</span> 07</div>
+      <div>
+        <h3>Crea una wallet nueva</h3>
+        <p>Elige "Crear wallet nueva" y selecciona 12, 18 o 24 palabras según el modelo. El generador de números aleatorios interno del chip seguro produce la entropía.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">04 /</span> 07</div>
+      <div>
+        <h3>Anota el respaldo</h3>
+        <p>Las palabras se muestran únicamente en la pantalla del propio Trezor, nunca en el ordenador. Si tu modelo soporta Shamir Backup, puedes dividir la semilla en varias partes (por ejemplo 3 de 5).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">05 /</span> 07</div>
+      <div>
+        <h3>Configura el PIN</h3>
+        <p>El PIN se introduce mediante una rejilla con posiciones aleatorias que solo el dispositivo conoce. Puedes añadir además una passphrase opcional ("25ª palabra") para crear wallets ocultas.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">06 /</span> 07</div>
+      <div>
+        <h3>Conecta tu software de wallet</h3>
+        <table class="mt-16">
+          <thead><tr><th>Software</th><th>Vía</th><th>Ideal para</th></tr></thead>
+          <tbody>
+            <tr><td>Trezor Suite</td><td>USB, integración nativa</td><td>Uso diario, la opción por defecto</td></tr>
+            <tr><td>Sparrow Wallet</td><td>USB (Trezor Bridge)</td><td>Coin control avanzado, multisig</td></tr>
+            <tr><td>Electrum</td><td>USB</td><td>Usuarios avanzados</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">07 /</span> 07</div>
+      <div>
+        <h3>Recibe tus primeros satoshis</h3>
+        <p>En Trezor Suite, entra a la cuenta de Bitcoin y pulsa "Recibir". El dispositivo mostrará la dirección en su propia pantalla: confírmala físicamente pulsando el botón antes de copiarla o compartirla.</p>
+        <ul class="checklist">
+          <li>Genera la dirección desde Suite</li>
+          <li>Confirma visualmente en la pantalla del Trezor</li>
+          <li>Comparte el QR o copia la dirección ya verificada</li>
+          <li>Envía primero una cantidad pequeña de prueba</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="seedsigner">
+  <div class="wrap">
+    <div class="wallet-anchor-head">
+      <span class="device-num">// 02</span>
+      <h2>SeedSigner</h2>
+    </div>
+    <p class="lead mt-16">Ni USB ni Bluetooth: el aislamiento más radical. Se ensambla con piezas económicas de código totalmente abierto, y todo el intercambio de datos ocurre a través de códigos QR frente a su cámara.</p>
+
+    <div class="feature-grid cols-4 mt-32">
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"></path></svg></div>
+        <h4>100% air-gapped</h4>
+        <p>Sin USB ni Bluetooth: todo el intercambio ocurre por códigos QR.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9"></path><path d="M16 7l3 3"></path><path d="M13 10l2 2"></path></svg></div>
+        <h4>DIY y abierto</h4>
+        <p>Se ensambla con hardware genérico; tú controlas exactamente el software.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg></div>
+        <h4>Sin memoria persistente</h4>
+        <p>La semilla vive solo en RAM y desaparece al apagar el equipo.</p>
+      </div>
+      <div class="feature-cell no-b no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"></circle></svg></div>
+        <h4>Entropía por dados o foto</h4>
+        <p>Dos fuentes físicas de aleatoriedad, sin generador de caja negra.</p>
+      </div>
+    </div>
+
+    <div class="kicker mt-40">Puesta en marcha</div>
+    <div class="rule"></div>
+
+    <div class="step">
+      <div class="num"><span class="of">01 /</span> 07</div>
+      <div>
+        <h3>Ensambla o verifica el kit</h3>
+        <p>SeedSigner es un proyecto DIY: se construye con un Raspberry Pi Zero, una pantalla y una cámara, o se compra ya ensamblado a fabricantes de la comunidad.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">02 /</span> 07</div>
+      <div>
+        <h3>Graba el software verificado</h3>
+        <p>Descarga la imagen oficial desde el repositorio del proyecto y verifica su firma PGP antes de grabarla en la microSD. Aquí tú decides exactamente qué código ejecuta el dispositivo.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">03 /</span> 07</div>
+      <div>
+        <h3>Genera la semilla: dados o cámara</h3>
+        <p>Elige entre tirar un dado físico repetidamente e introducir cada resultado, o capturar una foto de algo con textura caótica que el dispositivo convierte en entropía.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">04 /</span> 07</div>
+      <div>
+        <h3>Anota el respaldo</h3>
+        <p>La frase de 12 o 24 palabras aparece en la pantalla del propio dispositivo. Escríbela en papel o placa de metal antes de apagar el equipo, porque al perder alimentación la semilla desaparece de la memoria.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">05 /</span> 07</div>
+      <div>
+        <h3>Añade una passphrase (opcional)</h3>
+        <p>SeedSigner permite escribir una passphrase adicional cada vez que cargas la semilla, útil para crear una wallet oculta sin necesidad de grabarla en ningún sitio.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">06 /</span> 07</div>
+      <div>
+        <h3>Conecta tu software de wallet por QR</h3>
+        <p>SeedSigner muestra un QR con la clave pública que tu app de escritorio o móvil escanea para crear una cuenta watch-only, y luego intercambia PSBT mostrando QR animados en ambas direcciones.</p>
+        <table class="mt-16">
+          <thead><tr><th>Software</th><th>Vía</th><th>Ideal para</th></tr></thead>
+          <tbody>
+            <tr><td>Sparrow Wallet</td><td>QR (cámara del ordenador)</td><td>Escritorio, coin control</td></tr>
+            <tr><td>Specter Desktop</td><td>QR</td><td>Multisig con nodo propio</td></tr>
+            <tr><td>BlueWallet / Nunchuk</td><td>QR (móvil)</td><td>Uso desde el teléfono</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">07 /</span> 07</div>
+      <div>
+        <h3>Recibe tus primeros satoshis</h3>
+        <p>Genera una dirección de recepción en la app conectada y pide a SeedSigner que la muestre también en su propia pantalla a partir de la misma clave pública, comparando ambas antes de compartirla.</p>
+        <ul class="checklist">
+          <li>Genera la dirección en la app watch-only</li>
+          <li>Verifica la misma dirección en la pantalla del SeedSigner</li>
+          <li>Comparte el QR ya verificado</li>
+          <li>Envía primero una cantidad pequeña de prueba</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="jade" class="alt">
+  <div class="wrap">
+    <div class="wallet-anchor-head">
+      <span class="device-num">// 03</span>
+      <h2>Jade</h2>
+    </div>
+    <p class="lead mt-16">De Blockstream. Puedes usarlo 100% air-gapped por QR, o conectado por USB/Bluetooth para mayor comodidad, integrado de forma nativa con Blockstream Green.</p>
+
+    <div class="feature-grid cols-4 mt-32">
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"></path></svg></div>
+        <h4>QR / BLE / USB</h4>
+        <p>Elige tu nivel de aislamiento: totalmente air-gapped o conectado.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9"></path><path d="M16 7l3 3"></path><path d="M13 10l2 2"></path></svg></div>
+        <h4>Código abierto</h4>
+        <p>Hardware y firmware de Blockstream, auditables públicamente.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1"></rect><path d="M8 20h8M12 16v4"></path></svg></div>
+        <h4>Blockstream Green</h4>
+        <p>Integración nativa con la app oficial para uso diario.</p>
+      </div>
+      <div class="feature-cell no-b no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"></circle></svg></div>
+        <h4>Entropía por cámara o dados</h4>
+        <p>Aporta tu propia aleatoriedad física antes de generar la semilla.</p>
+      </div>
+    </div>
+
+    <div class="kicker mt-40">Puesta en marcha</div>
+    <div class="rule"></div>
+
+    <div class="step">
+      <div class="num"><span class="of">01 /</span> 07</div>
+      <div>
+        <h3>Verifica el sello y enciende</h3>
+        <p>Revisa el precinto de la caja y enciende el dispositivo con el botón lateral. Jade no trae semilla preconfigurada.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">02 /</span> 07</div>
+      <div>
+        <h3>Elige modo de conexión</h3>
+        <p>Jade te deja decidir el nivel de aislamiento antes incluso de crear la semilla: modo QR (totalmente air-gapped), Bluetooth, o USB con la app Blockstream Green.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">03 /</span> 07</div>
+      <div>
+        <h3>Genera la semilla</h3>
+        <p>Jade combina la entropía de su propio generador con una fuente adicional que tú aportas: una foto con textura visual caótica, o tiradas de dados físicos.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">04 /</span> 07</div>
+      <div>
+        <h3>Anota el respaldo</h3>
+        <p>La frase de 12 o 24 palabras se muestra en la pantalla del propio Jade. Escríbela en papel o en metal de inmediato.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">05 /</span> 07</div>
+      <div>
+        <h3>Configura el PIN</h3>
+        <p>El PIN protege el acceso al dispositivo y se introduce en su propia pantalla. Puedes añadir además una passphrase opcional para abrir una wallet oculta distinta de la principal.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">06 /</span> 07</div>
+      <div>
+        <h3>Conecta tu software de wallet</h3>
+        <table class="mt-16">
+          <thead><tr><th>Software</th><th>Vía</th><th>Ideal para</th></tr></thead>
+          <tbody>
+            <tr><td>Blockstream Green</td><td>USB / Bluetooth</td><td>Integración nativa, uso diario</td></tr>
+            <tr><td>Sparrow Wallet</td><td>USB / Bluetooth / QR</td><td>Coin control, multisig</td></tr>
+            <tr><td>Specter Desktop</td><td>QR</td><td>Multisig con nodo propio</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">07 /</span> 07</div>
+      <div>
+        <h3>Recibe tus primeros satoshis</h3>
+        <p>Desde Blockstream Green o Sparrow, pulsa "Recibir" y genera una dirección nueva. Confírmala en la pantalla del Jade antes de compartirla.</p>
+        <ul class="checklist">
+          <li>Genera la dirección desde la app conectada</li>
+          <li>Confirma la misma dirección en la pantalla del Jade</li>
+          <li>Comparte el QR o copia la dirección ya verificada</li>
+          <li>Envía primero una cantidad pequeña de prueba</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="bitbox02">
+  <div class="wrap">
+    <div class="wallet-anchor-head">
+      <span class="device-num">// 04</span>
+      <h2>BitBox02</h2>
+    </div>
+    <p class="lead mt-16">Del fabricante suizo Shift Crypto. Apuesta por un diseño minimalista —sin pantalla táctil ni cámara— y por respaldos en microSD como método principal, con la frase semilla como alternativa.</p>
+
+    <div class="feature-grid cols-4 mt-32">
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg></div>
+        <h4>Respaldo por microSD</h4>
+        <p>Su método principal de respaldo es una copia cifrada en microSD, además de la semilla BIP39 tradicional.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9"></path><path d="M16 7l3 3"></path><path d="M13 10l2 2"></path></svg></div>
+        <h4>Código abierto</h4>
+        <p>Firmware auditable, mantenido por Shift Crypto y la comunidad.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"></circle></svg></div>
+        <h4>Cinco fuentes de entropía</h4>
+        <p>Combina fabricación, contraseña del dispositivo, host, microcontrolador y un generador dedicado.</p>
+      </div>
+      <div class="feature-cell no-b no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
+        <h4>Sensores táctiles</h4>
+        <p>Sin pantalla táctil ni botones físicos: se opera deslizando el dedo sobre dos sensores capacitivos.</p>
+      </div>
+    </div>
+
+    <div class="kicker mt-40">Lo esencial</div>
+    <div class="rule"></div>
+
+    <div class="step">
+      <div class="num"><span class="of">01 /</span> 03</div>
+      <div>
+        <h3>Configura con la BitBoxApp</h3>
+        <p>A diferencia de Coldcard o Jade, BitBox02 depende de una app de escritorio (BitBoxApp) para casi toda la configuración inicial; el dispositivo confirma cada paso en su propia pantalla OLED.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">02 /</span> 03</div>
+      <div>
+        <h3>Respaldo dual</h3>
+        <p>Guarda automáticamente una copia cifrada en la microSD incluida. Opcionalmente puedes mostrar y anotar la frase BIP39 de 24 palabras en pantalla, palabra por palabra, navegando con los sensores táctiles.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">03 /</span> 03</div>
+      <div>
+        <h3>Conecta tu software de wallet</h3>
+        <table class="mt-16">
+          <thead><tr><th>Software</th><th>Vía</th><th>Ideal para</th></tr></thead>
+          <tbody>
+            <tr><td>BitBoxApp</td><td>USB, integración nativa</td><td>Uso diario, la opción por defecto</td></tr>
+            <tr><td>Electrum</td><td>USB</td><td>Usuarios avanzados</td></tr>
+            <tr><td>BlueWallet</td><td>Restauración por semilla</td><td>Recuperar fondos en otra wallet compatible con BIP39</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="keystone" class="alt">
+  <div class="wrap">
+    <div class="wallet-anchor-head">
+      <span class="device-num">// 05</span>
+      <h2>Keystone 3 Pro</h2>
+    </div>
+    <p class="lead mt-16">Air-gapped por completo: sin USB, Bluetooth ni WiFi. Toda la comunicación —firmar transacciones, sincronizar cuentas, actualizar firmware— pasa por su cámara y una pantalla táctil grande de 4 pulgadas.</p>
+
+    <div class="feature-grid cols-4 mt-32">
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"></path></svg></div>
+        <h4>100% por QR</h4>
+        <p>Usa su propio protocolo de códigos QR animados (BC-UR) para transferir PSBT y claves públicas.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
+        <h4>Hasta 3 semillas</h4>
+        <p>Gestiona tres frases semilla distintas desde el mismo dispositivo, cada una con su propia contraseña.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"></circle></svg></div>
+        <h4>Entropía por dados</h4>
+        <p>Permite generar la semilla combinando tiradas de dados físicos con su generador interno.</p>
+      </div>
+      <div class="feature-cell no-b no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9"></path><path d="M16 7l3 3"></path><path d="M13 10l2 2"></path></svg></div>
+        <h4>Autodestrucción</h4>
+        <p>Mecanismo físico que borra el dispositivo si detecta un intento de manipulación.</p>
+      </div>
+    </div>
+
+    <div class="kicker mt-40">Conecta tu software de wallet</div>
+    <div class="rule"></div>
+    <table class="mt-16">
+      <thead><tr><th>Software</th><th>Vía</th><th>Ideal para</th></tr></thead>
+      <tbody>
+        <tr><td>Keystone Nexus</td><td>QR, app oficial</td><td>Uso diario multi-cadena</td></tr>
+        <tr><td>Sparrow Wallet / Specter</td><td>QR</td><td>Bitcoin, coin control, multisig</td></tr>
+        <tr><td>BlueWallet</td><td>QR</td><td>Bitcoin en el teléfono</td></tr>
+      </tbody>
+    </table>
+
+  </div>
+</section>
+
+<section id="escritorio" class="alt">
+  <div class="wrap">
+    <div class="kicker">La otra mitad del flujo</div>
+    <div class="rule"></div>
+    <h2>Wallets de escritorio</h2>
+    <p style="max-width:680px; margin-top:14px;">Ninguna hardware wallet funciona sola: todas necesitan una aplicación de escritorio o móvil que muestre tu saldo y arme las transacciones para que el dispositivo las firme. Sparrow Wallet, Specter Desktop, Electrum y varias más — con una guía completa de cuál elegir — tienen su propia página.</p>
+    <a href="escritorio.html" class="btn mt-24">Ver wallets de escritorio →</a>
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div class="wrap">
+    <h2>Genera tu<br>semilla real</h2>
+    <div class="cta-bar"></div>
+    <div class="cta-frame">
+      <a href="generador-offline.html"><span>Abrir el generador offline</span><span>&gt;&gt;&gt;</span></a>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <div class="wrap">
+    <p><a href="otras-wallets.html">← Otras wallets</a></p>
+    <p><a href="escritorio.html">Wallets de escritorio →</a></p>
+  </div>
+  <div class="wrap footer-credit">
+    <p>Creado por <a href="https://x.com/quemadera" target="_blank" rel="noopener noreferrer">@quemadera</a></p>
+  </div>
+</footer>
+
+<script>
+// Nav toggle (mobile) + active link
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('.nav-links');
+  if (toggle && links) {
+    toggle.addEventListener('click', () => {
+      const isOpen = links.classList.toggle('open');
+      toggle.textContent = isOpen ? '✕' : '☰';
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      links.classList.remove('open');
+      toggle.textContent = '☰';
+      toggle.setAttribute('aria-expanded', 'false');
+    }));
+  }
+
+  const here = location.pathname.split('/').pop() || 'index.html';
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    const href = a.getAttribute('href');
+    if (href === here) a.classList.add('active');
+  });
+
+  // Theme toggle (light/dark)
+  const themeBtn = document.getElementById('themeToggle');
+  const THEME_KEY = 'autocustodia-theme';
+  function setIcon(theme){
+    if (themeBtn) themeBtn.textContent = theme === 'light' ? '☾' : '☀';
+  }
+  setIcon(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const next = isLight ? 'dark' : 'light';
+      if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      else document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      setIcon(next);
+    });
+  }
+});
+
+</script>
+</body>
+</html>

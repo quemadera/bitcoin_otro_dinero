@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inicio · Bitcoin, Otro Dinero</title>
+<script>(function(){try{if(localStorage.getItem('autocustodia-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+<style>
+/* ============================================================
+   BITCOIN, OTRO DINERO — Design tokens
+   Style reference: bitaxe.org — black/red hacker-schematic look,
+   monospace throughout, blocky condensed display headlines,
+   blueprint dot-grid panels, bracket-nav, underscore link leaders.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:        #000000;
+  --bg-panel:  #070b14;
+  --bg-raised: #0b0f18;
+
+  --ink:       #f3f4f7;
+  --ink-dim:   #8d94a6;
+  --ink-faint: #4d5568;
+
+  --line:      #1c2331;
+  --line-dot:  #2b3548;
+
+  --red:       #d4021b;
+  --red-dim:   #7a0512;
+  --red-soft:  #1f0508;
+
+  --blue:      #4d7ea8;
+  --blue-soft: #0b1420;
+
+  --bg-nav:    rgba(0,0,0,0.94);
+
+  --f-display: 'Big Shoulders Display', sans-serif;
+  --f-mono:    'IBM Plex Mono', monospace;
+
+  --maxw: 1160px;
+}
+
+html[data-theme="light"]{
+  --bg:        #ffffff;
+  --bg-panel:  #f4f5f7;
+  --bg-raised: #fafafa;
+
+  --ink:       #14161f;
+  --ink-dim:   #4b5262;
+  --ink-faint: #8a90a0;
+
+  --line:      #e2e5ea;
+  --line-dot:  #cfd3da;
+
+  --red:       #d4021b;
+  --red-dim:   #b8021a;
+  --red-soft:  #fdeceb;
+
+  --blue:      #2f6690;
+  --blue-soft: #eaf1f7;
+  --bg-nav:    rgba(255,255,255,0.94);
+}
+html[data-theme="light"] .brand,
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3{ color:var(--ink); }
+html[data-theme="light"] .cta-banner h2{ text-shadow:none; }
+html[data-theme="light"] .wallet-card:hover{ box-shadow:0 8px 24px rgba(20,22,31,0.08); }
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; }
+body{
+  background:var(--bg);
+  color:var(--ink-dim);
+  font-family:var(--f-mono);
+  font-size:15.5px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+img{ max-width:100%; display:block; }
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; }
+
+:focus-visible{
+  outline:2px solid var(--red);
+  outline-offset:3px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+}
+
+.wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; }
+
+/* ---------- Nav ---------- */
+.site-nav{
+  position:sticky; top:0; z-index:50;
+  background:var(--bg-nav);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.site-nav .wrap{
+  display:flex; align-items:center; justify-content:space-between;
+  height:68px; gap:12px; max-width:1400px;
+}
+.brand{
+  font-family:var(--f-mono); font-weight:700; font-size:15px;
+  letter-spacing:0.03em; color:var(--ink); text-transform:uppercase;
+  display:flex; align-items:center; gap:8px; white-space:nowrap; flex-shrink:0;
+}
+.brand .dot{
+  width:8px; height:8px; background:var(--red); flex-shrink:0;
+}
+.nav-links{ display:flex; gap:0; align-items:center; }
+.nav-links a{
+  font-family:var(--f-mono); font-size:11px; font-weight:500; letter-spacing:0.02em;
+  color:var(--ink-dim); padding:9px 9px; text-transform:uppercase; white-space:nowrap;
+  transition:color .15s ease;
+}
+.nav-links a::before{ content:'['; color:var(--red-dim); margin-right:3px; transition:color .15s ease; }
+.nav-links a::after{ content:']'; color:var(--red-dim); margin-left:3px; transition:color .15s ease; }
+.nav-links a:hover{ color:var(--ink); }
+.nav-links a:hover::before, .nav-links a:hover::after{ color:var(--red); }
+.nav-links a.active{ color:var(--red); }
+.nav-links a.active::before, .nav-links a.active::after{ color:var(--red); }
+.nav-cta{
+  font-family:var(--f-mono); font-weight:600; font-size:12.5px; letter-spacing:0.02em;
+  background:var(--red); color:#fff !important; padding:10px 16px; text-transform:uppercase;
+  white-space:nowrap; transition:background .15s ease;
+}
+.nav-cta:hover{ background:#a80115; }
+.nav-toggle{ display:none; }
+.theme-toggle{
+  display:flex; align-items:center; justify-content:center;
+  width:36px; height:36px; margin-left:8px;
+  background:transparent; border:1px solid var(--line-dot); color:var(--ink-dim);
+  font-size:15px; cursor:pointer; transition:border-color .15s ease, color .15s ease;
+  flex-shrink:0;
+}
+.theme-toggle:hover{ border-color:var(--red); color:var(--red); }
+
+@media (max-width:1400px){
+  .nav-cta{ display:none; }
+  .nav-links{
+    position:absolute; top:68px; left:0; right:0;
+    background:var(--bg); border-bottom:1px solid var(--line);
+    flex-direction:column; align-items:stretch; padding:10px;
+    display:none;
+  }
+  .nav-links.open{ display:flex; }
+  .nav-links a{ padding:13px 14px; }
+  .nav-toggle{
+    display:flex; align-items:center; justify-content:center;
+    background:var(--bg-panel); border:1px solid var(--line);
+    color:var(--ink); width:38px; height:38px; font-size:16px;
+  }
+  .nav-toggle:hover{ border-color:var(--red); color:var(--red); }
+}
+
+/* ---------- Type ---------- */
+.kicker{
+  font-family:var(--f-mono); font-size:12.5px; font-weight:500; letter-spacing:0.05em;
+  color:var(--ink-dim); text-transform:uppercase;
+}
+.kicker::before{ content:'// '; color:var(--red); }
+.rule{
+  width:34px; height:2px; background:var(--red);
+  margin:14px 0 18px;
+}
+.section-head.center .rule{ margin-left:auto; margin-right:auto; }
+h1,h2,h3{ font-family:var(--f-display); font-weight:800; color:var(--ink); text-transform:uppercase; letter-spacing:0.01em; }
+h1{ font-size:clamp(36px,5.2vw,60px); line-height:1.02; }
+h2{ font-size:clamp(26px,3.4vw,36px); line-height:1.08; }
+h3{ font-size:19px; letter-spacing:0.01em; }
+p{ color:var(--ink-dim); }
+p.lead{ font-size:16.5px; color:var(--ink-dim); max-width:56ch; }
+.mono{ font-family:var(--f-mono); }
+.accent-box{ border:1px solid var(--red); padding:0 10px; display:inline-block; }
+.slashes{ color:var(--red); font-weight:800; letter-spacing:2px; }
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--f-mono); font-size:13.5px; font-weight:600; letter-spacing:0.03em; text-transform:uppercase;
+  padding:14px 24px; border:1px solid var(--red);
+  color:#fff; background:var(--red);
+  transition:background .12s ease, border-color .12s ease;
+}
+.btn:hover{ background:#a80115; border-color:#a80115; }
+.btn.ghost{
+  background:transparent; color:var(--ink); border-color:var(--line-dot);
+}
+.btn.ghost:hover{ border-color:var(--ink); }
+
+/* ---------- Sections / cards ---------- */
+section{ padding:88px 0; border-bottom:1px solid var(--line); }
+section:last-of-type{ border-bottom:none; }
+section.alt{ background:var(--bg-panel); background-image:radial-gradient(var(--line-dot) 1px, transparent 1px); background-size:26px 26px; }
+
+.card{
+  background:var(--bg-raised);
+  border:1px solid var(--line);
+  padding:28px;
+}
+
+.grid{ display:grid; gap:0; }
+.grid-4{ grid-template-columns:repeat(4,1fr); }
+.grid-5{ grid-template-columns:repeat(5,1fr); }
+.grid-6{ grid-template-columns:repeat(3,1fr); }
+.grid-2{ grid-template-columns:repeat(2,1fr); gap:0; }
+@media (max-width:980px){ .grid-4{ grid-template-columns:repeat(2,1fr); } .grid-5{ grid-template-columns:repeat(3,1fr); } .grid-6{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:620px){ .grid-4,.grid-2,.grid-5,.grid-6{ grid-template-columns:1fr; } }
+
+/* ---------- Table of contents (long pages) ---------- */
+.toc{ display:flex; flex-wrap:wrap; gap:0; border:1px solid var(--line-dot); }
+.toc a{
+  font-family:var(--f-mono); font-size:12.5px; font-weight:600; letter-spacing:0.02em; text-transform:uppercase;
+  color:var(--ink-dim); padding:14px 20px; border-right:1px dashed var(--line-dot);
+  transition:color .12s ease, background .12s ease;
+}
+.toc a:last-child{ border-right:none; }
+.toc a:hover{ color:var(--red); background:var(--bg-raised); }
+.toc a .n{ color:var(--red); margin-right:6px; }
+@media (max-width:700px){ .toc a{ border-right:none; border-bottom:1px dashed var(--line-dot); width:100%; } }
+
+.wallet-anchor-head{ display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+.wallet-anchor-head .device-num{ font-family:var(--f-mono); color:var(--red); font-size:14px; }
+
+/* ---------- Wallet cards (landing) ---------- */
+.wallet-card{
+  position:relative;
+  background:var(--bg); border:1px solid var(--line-dot);
+  overflow:hidden;
+  transition:border-color .15s ease;
+}
+.wallet-card:hover{ border-color:var(--red); }
+.wallet-card .code{
+  font-family:var(--f-mono); font-size:11.5px; font-weight:700; color:var(--bg);
+  background:var(--ink); letter-spacing:0.06em; text-transform:uppercase;
+  padding:9px 20px; display:block;
+}
+.wallet-card .body{ padding:22px 22px 24px; }
+.wallet-card h3{ margin:0 0 10px; font-size:24px; }
+.wallet-card p{ font-size:14px; margin-bottom:18px; }
+.wallet-card .tags{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:22px; }
+.tag{
+  font-family:var(--f-mono); font-size:10.5px; font-weight:500;
+  color:var(--ink-dim); padding:3px 0;
+}
+.tag::before{ content:'['; color:var(--red-dim); }
+.tag::after{ content:']'; color:var(--red-dim); }
+.wallet-card a.enter{
+  font-family:var(--f-mono); font-size:12.5px; font-weight:600; color:var(--ink);
+  display:flex; align-items:center; gap:10px; text-transform:uppercase; letter-spacing:0.03em;
+}
+.wallet-card a.enter .fill{ flex:1; border-bottom:1px dashed var(--line-dot); }
+.wallet-card a.enter .arrow{ color:var(--red); transition:transform .15s ease; }
+.wallet-card:hover a.enter .arrow{ transform:translateX(3px); }
+.wallet-card:hover a.enter{ color:var(--red); }
+
+/* ---------- Step blocks ---------- */
+.step{
+  display:grid; grid-template-columns:80px 1fr; gap:24px;
+  padding:32px 0; border-top:1px solid var(--line);
+}
+.step:first-of-type{ border-top:none; }
+.step .num{
+  font-family:var(--f-mono); font-size:13px; font-weight:600; color:var(--red);
+  padding-top:4px;
+}
+.step .num .of{ color:var(--ink-faint); }
+.step h3{ margin-bottom:10px; }
+.step p{ margin-bottom:10px; }
+.step ul.checklist{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+.step ul.checklist li{
+  font-size:14px; color:var(--ink); padding-left:26px; position:relative;
+  font-family:var(--f-mono);
+}
+.step ul.checklist li::before{
+  content:'x'; position:absolute; left:0; top:0; width:16px; height:16px;
+  border:1px solid var(--red); color:var(--red);
+  font-size:10px; line-height:14px; text-align:center; font-weight:700;
+}
+@media (max-width:620px){ .step{ grid-template-columns:1fr; gap:8px; } }
+
+/* ---------- Callouts ---------- */
+.callout{
+  padding:20px 22px; font-size:14px;
+  border:1px solid var(--line); background:var(--bg-raised); margin:18px 0;
+  border-left:3px solid var(--blue);
+}
+.callout.paper{
+  background:var(--blue-soft); border-color:var(--line); border-left-color:var(--blue);
+}
+.callout.paper strong{ color:var(--ink); }
+.callout.warn{
+  background:var(--red-soft); border-color:var(--line); border-left-color:var(--red);
+}
+.callout.warn .label{ color:var(--red); }
+.callout.verify{
+  background:var(--bg-raised); border-color:var(--line); border-left-color:var(--ink-dim);
+}
+.callout.verify .label{ color:var(--ink); }
+.callout .label{
+  font-family:var(--f-mono); font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
+  display:block; margin-bottom:8px; color:var(--blue);
+}
+.callout .label::before{ content:'[ '; }
+.callout .label::after{ content:' ]'; }
+
+/* ---------- Tables ---------- */
+table{ width:100%; border-collapse:collapse; font-size:14px; font-family:var(--f-mono); }
+thead th{
+  font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;
+  color:var(--ink-faint); text-align:left; padding:12px 14px; border-bottom:1px solid var(--line-dot);
+}
+tbody td{ padding:15px 14px; border-bottom:1px solid var(--line); color:var(--ink-dim); vertical-align:top; }
+tbody td:first-child{ color:var(--ink); font-weight:600; }
+tbody tr:last-child td{ border-bottom:none; }
+.pill{
+  display:inline-block; font-family:var(--f-mono); font-size:11px; font-weight:600; padding:2px 0;
+  color:var(--ink-dim);
+}
+.pill::before{ content:'['; color:var(--ink-faint); }
+.pill::after{ content:']'; color:var(--ink-faint); }
+.pill.yes{ color:var(--red); }
+.pill.yes::before, .pill.yes::after{ color:var(--red-dim); }
+.pill.no{ color:var(--ink-faint); }
+
+/* ---------- Spec strip (legacy, kept for compact use) ---------- */
+.spec-strip{
+  display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--line-dot);
+  background:var(--bg);
+}
+.spec-strip div{ padding:18px 20px; border-right:1px dashed var(--line-dot); }
+.spec-strip div:last-child{ border-right:none; }
+.spec-strip .k{ font-family:var(--f-mono); font-size:11px; text-transform:uppercase; color:var(--ink-faint); letter-spacing:0.05em; display:block; margin-bottom:8px; }
+.spec-strip .v{ font-family:var(--f-mono); font-size:14.5px; font-weight:600; color:var(--ink); }
+@media (max-width:700px){ .spec-strip{ grid-template-columns:repeat(2,1fr); } .spec-strip div:nth-child(2){ border-right:none; } }
+
+/* ---------- Feature grid (icon + label + description cards) ---------- */
+.feature-grid{
+  display:grid; border:1px solid var(--line-dot); background:var(--bg);
+}
+.feature-grid.with-lead{ grid-template-columns:1.05fr 1fr 1fr; }
+@media (max-width:820px){ .feature-grid.with-lead{ grid-template-columns:1fr 1fr; } }
+@media (max-width:560px){ .feature-grid.with-lead{ grid-template-columns:1fr; } }
+.feature-grid.cols-4{ grid-template-columns:repeat(4,1fr); }
+@media (max-width:820px){ .feature-grid.cols-4{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px){ .feature-grid.cols-4{ grid-template-columns:1fr; } }
+
+.lead-cell{
+  padding:34px 30px; display:flex; flex-direction:column; justify-content:center;
+  border-right:1px dashed var(--line-dot);
+  grid-row:1 / 3;
+}
+.lead-cell h3{ font-size:25px; margin-bottom:14px; }
+.lead-cell p{ font-size:14px; }
+.lead-cell p + p{ margin-top:12px; }
+@media (max-width:560px){ .lead-cell{ border-right:none; border-bottom:1px dashed var(--line-dot); } }
+
+.feature-cell{
+  padding:28px 26px; border-right:1px dashed var(--line-dot); border-bottom:1px dashed var(--line-dot);
+}
+.feature-cell.no-r{ border-right:none; }
+.feature-cell.no-b{ border-bottom:none; }
+@media (max-width:820px){ .feature-cell.no-r{ border-right:1px dashed var(--line-dot); } .feature-cell:nth-child(even){ border-right:none; } }
+@media (max-width:560px){ .feature-cell{ border-right:none !important; } }
+
+.ficon{
+  width:34px; height:34px; border:1px solid var(--line-dot);
+  display:flex; align-items:center; justify-content:center; color:var(--red);
+  margin-bottom:16px;
+}
+.ficon svg{ width:18px; height:18px; }
+.feature-cell h4{
+  font-family:var(--f-mono); font-size:13.5px; font-weight:700; color:var(--ink);
+  text-transform:uppercase; letter-spacing:0.03em; margin-bottom:10px;
+}
+.feature-cell p{ font-size:13.5px; line-height:1.6; }
+
+/* ---------- Seed grid (signature element) ---------- */
+.seed-grid{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  background:var(--line);
+  border:1px solid var(--line-dot);
+}
+@media (max-width:700px){ .seed-grid{ grid-template-columns:repeat(3,1fr); } }
+@media (max-width:460px){ .seed-grid{ grid-template-columns:repeat(2,1fr); } }
+.seed-slot{
+  background:var(--bg); padding:11px 12px;
+  display:flex; align-items:center; gap:9px;
+  font-family:var(--f-mono); font-size:13px;
+}
+.seed-slot .n{ color:var(--ink-faint); font-size:11px; width:16px; text-align:right; flex-shrink:0; }
+.seed-slot .w{ color:var(--ink-faint); letter-spacing:0.02em; }
+.seed-slot.filled{ background:var(--red-soft); }
+.seed-slot.filled .w{ color:var(--red); font-weight:600; }
+
+/* ---------- Footer ---------- */
+footer{ padding:44px 0; background:var(--bg); border-top:1px solid var(--line); }
+footer .wrap{
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+}
+footer a{ color:var(--ink-dim); font-weight:500; font-size:13px; font-family:var(--f-mono); transition:color .15s ease; }
+footer a:hover{ color:var(--red); }
+footer p{ font-family:var(--f-mono); font-size:12px; color:var(--ink-faint); letter-spacing:0.02em; }
+footer .footer-credit{
+  justify-content:center; margin-top:24px; padding-top:24px; border-top:1px dashed var(--line-dot);
+}
+footer .footer-credit a{ color:var(--ink-dim); font-weight:700; }
+footer .footer-credit a:hover{ color:var(--red); }
+
+/* ---------- Hero ---------- */
+.hero{
+  padding:90px 0 84px; position:relative; overflow:hidden;
+  background-image:radial-gradient(var(--line) 1px, transparent 1px);
+  background-size:24px 24px;
+  background-position:-12px -12px;
+}
+.hero-grid{
+  display:grid; grid-template-columns:0.85fr 1.15fr; gap:56px; align-items:center;
+}
+@media (max-width:900px){ .hero-grid{ grid-template-columns:1fr; } }
+.hero-content .kicker{ margin-bottom:16px; }
+.hero-content h1{ margin-bottom:22px; }
+.hero-content p.lead{ margin-bottom:32px; }
+.hero-actions{ display:flex; gap:12px; flex-wrap:wrap; }
+.hero-visual{
+  background:var(--bg); border:1px solid var(--line-dot); padding:26px;
+  position:relative;
+}
+.hero-visual::before,.hero-visual::after{
+  content:'+'; position:absolute; color:var(--ink-faint); font-size:14px; line-height:1;
+}
+.hero-visual::before{ top:8px; left:8px; }
+.hero-visual::after{ bottom:8px; right:8px; }
+
+/* ---------- Bottom CTA banner ---------- */
+.cta-banner{ padding:100px 0; text-align:left; }
+.cta-banner h2{
+  font-size:clamp(34px,6vw,64px); line-height:1; margin-bottom:26px;
+  text-shadow:0 0 30px rgba(243,244,247,0.25);
+}
+.cta-bar{ height:3px; background:var(--ink); margin-bottom:34px; position:relative; }
+.cta-bar::before{ content:''; position:absolute; left:0; top:-3px; width:9px; height:9px; background:var(--ink); }
+.cta-frame{ border:1px solid var(--line-dot); padding:18px; position:relative; }
+.cta-frame::before,.cta-frame::after{ content:''; position:absolute; width:14px; height:14px; border:1px solid var(--ink-faint); }
+.cta-frame::before{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+.cta-frame::after{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+.cta-frame a{
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  font-family:var(--f-mono); font-size:14px; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink);
+  padding:14px; border:1px solid var(--line-dot);
+}
+.cta-frame a:hover{ border-color:var(--red); color:var(--red); }
+
+/* Utility */
+.mt-8{ margin-top:8px; } .mt-16{margin-top:16px;} .mt-24{margin-top:24px;} .mt-40{margin-top:40px;}
+.center{ text-align:center; }
+.section-head{ max-width:640px; margin-bottom:52px; }
+.section-head.center{ max-width:640px; margin-left:auto; margin-right:auto; text-align:center; }
+.section-head p{ margin-top:14px; }
+
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="dot"></span>BITCOIN, OTRO DINERO</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Inicio</a>
+      <a href="historia.html">Historia</a>
+      <a href="bitcoin.html">Bitcoin</a>
+      <a href="lightning.html">Lightning</a>
+      <a href="autocustodia.html">Autocustodia</a>
+      <a href="otras-wallets.html">Otras</a>
+      <a href="hardware-wallets.html">Hardware</a>
+      <a href="escritorio.html">Escritorio</a>
+      <a href="nodo.html">Nodo</a>
+      <a href="semilla-offline.html">Semilla</a>
+    </div>
+    <a href="index.html#explora" class="nav-cta">Explorar</a>
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button">☀</button>
+    <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+</nav>
+
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-content">
+      <div class="kicker">El fenómeno Bitcoin, explicado</div>
+      <div class="rule"></div>
+      <h1>Dinero <span class="accent-box">sin permiso</span><br>de nadie <span class="slashes">///</span></h1>
+      <p class="lead">Qué es Bitcoin, por qué existe la Red Lightning, y qué aplicación instalar para enviar y recibir tus primeros satoshis — explicado de forma simple, sin jerga innecesaria.</p>
+      <div class="hero-actions">
+        <a href="bitcoin.html" class="btn">Empezar por el principio</a>
+        <a href="#explora" class="btn ghost">Ver todo el contenido</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <span class="kicker" style="display:block; margin-bottom:14px;">Tu frase semilla</span>
+      <div class="seed-grid" aria-hidden="true">
+        <div class="seed-slot"><span class="n">01</span><span class="w">••••••</span></div>
+        <div class="seed-slot filled"><span class="n">02</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">03</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">04</span><span class="w">••••••</span></div>
+        <div class="seed-slot filled"><span class="n">05</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">06</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">07</span><span class="w">••••••</span></div>
+        <div class="seed-slot filled"><span class="n">08</span><span class="w">••••••</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="intro" class="alt">
+  <div class="wrap">
+    <div class="kicker">Antes de empezar</div>
+    <div class="rule"></div>
+    <h2>Una red, no una empresa</h2>
+    <p style="max-width:640px; margin-top:10px;">Bitcoin no tiene sede, ni director, ni horario de oficina. Es un protocolo que corre en miles de ordenadores a la vez, y que cualquiera puede verificar por sí mismo sin pedirle permiso a nadie.</p>
+
+    <div class="feature-grid with-lead" style="margin-top:32px;">
+      <div class="lead-cell">
+        <h3>Dinero verificable por cualquiera</h3>
+        <p>No hace falta confiar en un banco ni en un gobierno: cada transacción queda registrada en un libro contable público que cualquier persona puede auditar, y las reglas del sistema no las decide nadie en particular.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.3"></circle><circle cx="5" cy="19" r="2.3"></circle><circle cx="19" cy="19" r="2.3"></circle><path d="M12 7.3v4M9 15l-2.5 2M15 15l2.5 2"></path></svg></div>
+        <h4>Descentralizado</h4>
+        <p>Miles de nodos independientes validan cada bloque. No hay un servidor central que apagar.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+        <h4>Oferta fija</h4>
+        <p>Nunca existirán más de 21 millones de bitcoin. La emisión se reduce a la mitad cada ~4 años.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg></div>
+        <h4>Verificable</h4>
+        <p>Cualquiera puede correr un nodo y comprobar por sí mismo que las reglas se cumplen.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="1"></rect><path d="M8 11V7a4 4 0 0 1 7.2-2.4"></path></svg></div>
+        <h4>Autocustodia</h4>
+        <p>Con una frase semilla, tus fondos no dependen de que un tercero siga solvente mañana.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="explora">
+  <div class="wrap">
+    <div class="kicker">Elige por dónde empezar</div>
+    <div class="rule"></div>
+    <h2>Todo el contenido de la charla</h2>
+    <p style="max-width:640px; margin-top:10px;">Desde los fundamentos hasta la aplicación concreta que vas a instalar en tu teléfono.</p>
+
+    <div class="grid grid-4" style="margin-top:32px;">
+      <div class="wallet-card">
+        <span class="code">Unidad 01</span>
+        <div class="body">
+          <h3>Historia del dinero</h3>
+          <p>Del trueque al oro, del oro al papel, del papel al fiat — y cómo encaja Bitcoin en esa línea.</p>
+          <div class="tags"><span class="tag">trueque</span><span class="tag">oro</span></div>
+          <a class="enter" href="historia.html"><span>Leer</span><span class="fill"></span><span class="arrow">&gt;&gt;</span></a>
+        </div>
+      </div>
+      <div class="wallet-card">
+        <span class="code">Unidad 02</span>
+        <div class="body">
+          <h3>¿Qué es Bitcoin?</h3>
+          <p>Fundamentos: el problema que resuelve, cómo funciona por dentro, y por qué hay solo 21 millones.</p>
+          <div class="tags"><span class="tag">fundamentos</span><span class="tag">blockchain</span></div>
+          <a class="enter" href="bitcoin.html"><span>Leer</span><span class="fill"></span><span class="arrow">&gt;&gt;</span></a>
+        </div>
+      </div>
+      <div class="wallet-card">
+        <span class="code">Unidad 03</span>
+        <div class="body">
+          <h3>La Red Lightning</h3>
+          <p>La capa que hace que pagar con bitcoin sea instantáneo y prácticamente gratis.</p>
+          <div class="tags"><span class="tag">segunda capa</span><span class="tag">pagos</span></div>
+          <a class="enter" href="lightning.html"><span>Leer</span><span class="fill"></span><span class="arrow">&gt;&gt;</span></a>
+        </div>
+      </div>
+      <div class="wallet-card">
+        <span class="code">Unidad 04</span>
+        <div class="body">
+          <h3>Autocustodia</h3>
+          <p>Phoenix, Breez y Muun: control total de tus fondos, sin complicarte con canales.</p>
+          <div class="tags"><span class="tag">Phoenix</span><span class="tag">Breez</span><span class="tag">Muun</span></div>
+          <a class="enter" href="autocustodia.html"><span>Leer</span><span class="fill"></span><span class="arrow">&gt;&gt;</span></a>
+        </div>
+      </div>
+      <div class="wallet-card">
+        <span class="code">Unidad 05</span>
+        <div class="body">
+          <h3>Otras wallets</h3>
+          <p>Custodiales, multi-cadena, y herramientas avanzadas para tu propio nodo.</p>
+          <div class="tags"><span class="tag">WoS</span><span class="tag">Blink</span><span class="tag">Trust</span></div>
+          <a class="enter" href="otras-wallets.html"><span>Leer</span><span class="fill"></span><span class="arrow">&gt;&gt;</span></a>
+        </div>
+      </div>
+      <div class="wallet-card">
+        <span class="code">Unidad 06</span>
+        <div class="body">
+          <h3>Hardware Wallets</h3>
+          <p>Coldcard, Trezor Safe 5, SeedSigner, Jade, BitBox02 y Keystone 3 Pro.</p>
+          <div class="tags"><span class="tag">Coldcard</span><span class="tag">Jade</span></div>
+          <a class="enter" href="hardware-wallets.html"><span>Leer</span><span class="fill"></span><span class="arrow">&gt;&gt;</span></a>
+        </div>
+      </div>
+      <div class="wallet-card">
+        <span class="code">Unidad 07</span>
+        <div class="body">
+          <h3>Wallets de escritorio</h3>
+          <p>Sparrow, Specter Desktop y Electrum: el software que conecta con tu hardware wallet.</p>
+          <div class="tags"><span class="tag">Sparrow</span><span class="tag">Electrum</span></div>
+          <a class="enter" href="escritorio.html"><span>Leer</span><span class="fill"></span><span class="arrow">&gt;&gt;</span></a>
+        </div>
+      </div>
+      <div class="wallet-card">
+        <span class="code">Unidad 08</span>
+        <div class="body">
+          <h3>Tu propio nodo</h3>
+          <p>Umbrel, RaspiBlitz y Bitcoin Core: soberanía total, sin nubes de por medio.</p>
+          <div class="tags"><span class="tag">Umbrel</span><span class="tag">RaspiBlitz</span></div>
+          <a class="enter" href="nodo.html"><span>Leer</span><span class="fill"></span><span class="arrow">&gt;&gt;</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="semilla" class="alt">
+  <div class="wrap">
+    <div class="grid grid-2" style="align-items:center; gap:48px;">
+      <div>
+        <div class="kicker">El paso que nadie debe saltarse</div>
+        <div class="rule"></div>
+        <h2>Genera tu frase semilla offline</h2>
+        <p class="mt-16">Uses la wallet que uses, si es de autocustodia vas a recibir una frase de 12 o 24 palabras. Entiende qué es y cómo protegerla antes de mover fondos reales.</p>
+        <a href="semilla-offline.html" class="btn mt-24">Ver la guía de frase semilla</a>
+      </div>
+      <div class="seed-grid" aria-hidden="true">
+        <div class="seed-slot"><span class="n">01</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">02</span><span class="w">••••••</span></div>
+        <div class="seed-slot filled"><span class="n">03</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">04</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">05</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">06</span><span class="w">••••••</span></div>
+        <div class="seed-slot filled"><span class="n">07</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">08</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">09</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">10</span><span class="w">••••••</span></div>
+        <div class="seed-slot"><span class="n">11</span><span class="w">••••••</span></div>
+        <div class="seed-slot filled"><span class="n">12</span><span class="w">••••••</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div class="wrap">
+    <h2>¿Listo para<br>empezar?</h2>
+    <div class="cta-bar"></div>
+    <div class="cta-frame">
+      <a href="bitcoin.html"><span>Empezar por ¿Qué es Bitcoin?</span><span>&gt;&gt;&gt;</span></a>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <div class="wrap">
+    <p></p>
+    <p><a href="bitcoin.html">Empezar por Bitcoin →</a></p>
+  </div>
+  <div class="wrap footer-credit">
+    <p>Creado por <a href="https://x.com/quemadera" target="_blank" rel="noopener noreferrer">@quemadera</a></p>
+  </div>
+</footer>
+
+<script>
+// Nav toggle (mobile) + active link
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('.nav-links');
+  if (toggle && links) {
+    toggle.addEventListener('click', () => {
+      const isOpen = links.classList.toggle('open');
+      toggle.textContent = isOpen ? '✕' : '☰';
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      links.classList.remove('open');
+      toggle.textContent = '☰';
+      toggle.setAttribute('aria-expanded', 'false');
+    }));
+  }
+
+  const here = location.pathname.split('/').pop() || 'index.html';
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    const href = a.getAttribute('href');
+    if (href === here) a.classList.add('active');
+  });
+
+  // Theme toggle (light/dark)
+  const themeBtn = document.getElementById('themeToggle');
+  const THEME_KEY = 'autocustodia-theme';
+  function setIcon(theme){
+    if (themeBtn) themeBtn.textContent = theme === 'light' ? '☾' : '☀';
+  }
+  setIcon(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const next = isLight ? 'dark' : 'light';
+      if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      else document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      setIcon(next);
+    });
+  }
+});
+
+</script>
+</body>
+</html>

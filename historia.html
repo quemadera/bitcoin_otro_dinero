@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historia del dinero · Bitcoin, Otro Dinero</title>
+<script>(function(){try{if(localStorage.getItem('autocustodia-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+<style>
+/* ============================================================
+   BITCOIN, OTRO DINERO — Design tokens
+   Style reference: bitaxe.org — black/red hacker-schematic look,
+   monospace throughout, blocky condensed display headlines,
+   blueprint dot-grid panels, bracket-nav, underscore link leaders.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:        #000000;
+  --bg-panel:  #070b14;
+  --bg-raised: #0b0f18;
+
+  --ink:       #f3f4f7;
+  --ink-dim:   #8d94a6;
+  --ink-faint: #4d5568;
+
+  --line:      #1c2331;
+  --line-dot:  #2b3548;
+
+  --red:       #d4021b;
+  --red-dim:   #7a0512;
+  --red-soft:  #1f0508;
+
+  --blue:      #4d7ea8;
+  --blue-soft: #0b1420;
+
+  --bg-nav:    rgba(0,0,0,0.94);
+
+  --f-display: 'Big Shoulders Display', sans-serif;
+  --f-mono:    'IBM Plex Mono', monospace;
+
+  --maxw: 1160px;
+}
+
+html[data-theme="light"]{
+  --bg:        #ffffff;
+  --bg-panel:  #f4f5f7;
+  --bg-raised: #fafafa;
+
+  --ink:       #14161f;
+  --ink-dim:   #4b5262;
+  --ink-faint: #8a90a0;
+
+  --line:      #e2e5ea;
+  --line-dot:  #cfd3da;
+
+  --red:       #d4021b;
+  --red-dim:   #b8021a;
+  --red-soft:  #fdeceb;
+
+  --blue:      #2f6690;
+  --blue-soft: #eaf1f7;
+  --bg-nav:    rgba(255,255,255,0.94);
+}
+html[data-theme="light"] .brand,
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3{ color:var(--ink); }
+html[data-theme="light"] .cta-banner h2{ text-shadow:none; }
+html[data-theme="light"] .wallet-card:hover{ box-shadow:0 8px 24px rgba(20,22,31,0.08); }
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; }
+body{
+  background:var(--bg);
+  color:var(--ink-dim);
+  font-family:var(--f-mono);
+  font-size:15.5px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+img{ max-width:100%; display:block; }
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; }
+
+:focus-visible{
+  outline:2px solid var(--red);
+  outline-offset:3px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+}
+
+.wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; }
+
+/* ---------- Nav ---------- */
+.site-nav{
+  position:sticky; top:0; z-index:50;
+  background:var(--bg-nav);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.site-nav .wrap{
+  display:flex; align-items:center; justify-content:space-between;
+  height:68px; gap:12px; max-width:1400px;
+}
+.brand{
+  font-family:var(--f-mono); font-weight:700; font-size:15px;
+  letter-spacing:0.03em; color:var(--ink); text-transform:uppercase;
+  display:flex; align-items:center; gap:8px; white-space:nowrap; flex-shrink:0;
+}
+.brand .dot{
+  width:8px; height:8px; background:var(--red); flex-shrink:0;
+}
+.nav-links{ display:flex; gap:0; align-items:center; }
+.nav-links a{
+  font-family:var(--f-mono); font-size:11px; font-weight:500; letter-spacing:0.02em;
+  color:var(--ink-dim); padding:9px 9px; text-transform:uppercase; white-space:nowrap;
+  transition:color .15s ease;
+}
+.nav-links a::before{ content:'['; color:var(--red-dim); margin-right:3px; transition:color .15s ease; }
+.nav-links a::after{ content:']'; color:var(--red-dim); margin-left:3px; transition:color .15s ease; }
+.nav-links a:hover{ color:var(--ink); }
+.nav-links a:hover::before, .nav-links a:hover::after{ color:var(--red); }
+.nav-links a.active{ color:var(--red); }
+.nav-links a.active::before, .nav-links a.active::after{ color:var(--red); }
+.nav-cta{
+  font-family:var(--f-mono); font-weight:600; font-size:12.5px; letter-spacing:0.02em;
+  background:var(--red); color:#fff !important; padding:10px 16px; text-transform:uppercase;
+  white-space:nowrap; transition:background .15s ease;
+}
+.nav-cta:hover{ background:#a80115; }
+.nav-toggle{ display:none; }
+.theme-toggle{
+  display:flex; align-items:center; justify-content:center;
+  width:36px; height:36px; margin-left:8px;
+  background:transparent; border:1px solid var(--line-dot); color:var(--ink-dim);
+  font-size:15px; cursor:pointer; transition:border-color .15s ease, color .15s ease;
+  flex-shrink:0;
+}
+.theme-toggle:hover{ border-color:var(--red); color:var(--red); }
+
+@media (max-width:1400px){
+  .nav-cta{ display:none; }
+  .nav-links{
+    position:absolute; top:68px; left:0; right:0;
+    background:var(--bg); border-bottom:1px solid var(--line);
+    flex-direction:column; align-items:stretch; padding:10px;
+    display:none;
+  }
+  .nav-links.open{ display:flex; }
+  .nav-links a{ padding:13px 14px; }
+  .nav-toggle{
+    display:flex; align-items:center; justify-content:center;
+    background:var(--bg-panel); border:1px solid var(--line);
+    color:var(--ink); width:38px; height:38px; font-size:16px;
+  }
+  .nav-toggle:hover{ border-color:var(--red); color:var(--red); }
+}
+
+/* ---------- Type ---------- */
+.kicker{
+  font-family:var(--f-mono); font-size:12.5px; font-weight:500; letter-spacing:0.05em;
+  color:var(--ink-dim); text-transform:uppercase;
+}
+.kicker::before{ content:'// '; color:var(--red); }
+.rule{
+  width:34px; height:2px; background:var(--red);
+  margin:14px 0 18px;
+}
+.section-head.center .rule{ margin-left:auto; margin-right:auto; }
+h1,h2,h3{ font-family:var(--f-display); font-weight:800; color:var(--ink); text-transform:uppercase; letter-spacing:0.01em; }
+h1{ font-size:clamp(36px,5.2vw,60px); line-height:1.02; }
+h2{ font-size:clamp(26px,3.4vw,36px); line-height:1.08; }
+h3{ font-size:19px; letter-spacing:0.01em; }
+p{ color:var(--ink-dim); }
+p.lead{ font-size:16.5px; color:var(--ink-dim); max-width:56ch; }
+.mono{ font-family:var(--f-mono); }
+.accent-box{ border:1px solid var(--red); padding:0 10px; display:inline-block; }
+.slashes{ color:var(--red); font-weight:800; letter-spacing:2px; }
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--f-mono); font-size:13.5px; font-weight:600; letter-spacing:0.03em; text-transform:uppercase;
+  padding:14px 24px; border:1px solid var(--red);
+  color:#fff; background:var(--red);
+  transition:background .12s ease, border-color .12s ease;
+}
+.btn:hover{ background:#a80115; border-color:#a80115; }
+.btn.ghost{
+  background:transparent; color:var(--ink); border-color:var(--line-dot);
+}
+.btn.ghost:hover{ border-color:var(--ink); }
+
+/* ---------- Sections / cards ---------- */
+section{ padding:88px 0; border-bottom:1px solid var(--line); }
+section:last-of-type{ border-bottom:none; }
+section.alt{ background:var(--bg-panel); background-image:radial-gradient(var(--line-dot) 1px, transparent 1px); background-size:26px 26px; }
+
+.card{
+  background:var(--bg-raised);
+  border:1px solid var(--line);
+  padding:28px;
+}
+
+.grid{ display:grid; gap:0; }
+.grid-4{ grid-template-columns:repeat(4,1fr); }
+.grid-5{ grid-template-columns:repeat(5,1fr); }
+.grid-6{ grid-template-columns:repeat(3,1fr); }
+.grid-2{ grid-template-columns:repeat(2,1fr); gap:0; }
+@media (max-width:980px){ .grid-4{ grid-template-columns:repeat(2,1fr); } .grid-5{ grid-template-columns:repeat(3,1fr); } .grid-6{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:620px){ .grid-4,.grid-2,.grid-5,.grid-6{ grid-template-columns:1fr; } }
+
+/* ---------- Table of contents (long pages) ---------- */
+.toc{ display:flex; flex-wrap:wrap; gap:0; border:1px solid var(--line-dot); }
+.toc a{
+  font-family:var(--f-mono); font-size:12.5px; font-weight:600; letter-spacing:0.02em; text-transform:uppercase;
+  color:var(--ink-dim); padding:14px 20px; border-right:1px dashed var(--line-dot);
+  transition:color .12s ease, background .12s ease;
+}
+.toc a:last-child{ border-right:none; }
+.toc a:hover{ color:var(--red); background:var(--bg-raised); }
+.toc a .n{ color:var(--red); margin-right:6px; }
+@media (max-width:700px){ .toc a{ border-right:none; border-bottom:1px dashed var(--line-dot); width:100%; } }
+
+.wallet-anchor-head{ display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+.wallet-anchor-head .device-num{ font-family:var(--f-mono); color:var(--red); font-size:14px; }
+
+/* ---------- Wallet cards (landing) ---------- */
+.wallet-card{
+  position:relative;
+  background:var(--bg); border:1px solid var(--line-dot);
+  overflow:hidden;
+  transition:border-color .15s ease;
+}
+.wallet-card:hover{ border-color:var(--red); }
+.wallet-card .code{
+  font-family:var(--f-mono); font-size:11.5px; font-weight:700; color:var(--bg);
+  background:var(--ink); letter-spacing:0.06em; text-transform:uppercase;
+  padding:9px 20px; display:block;
+}
+.wallet-card .body{ padding:22px 22px 24px; }
+.wallet-card h3{ margin:0 0 10px; font-size:24px; }
+.wallet-card p{ font-size:14px; margin-bottom:18px; }
+.wallet-card .tags{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:22px; }
+.tag{
+  font-family:var(--f-mono); font-size:10.5px; font-weight:500;
+  color:var(--ink-dim); padding:3px 0;
+}
+.tag::before{ content:'['; color:var(--red-dim); }
+.tag::after{ content:']'; color:var(--red-dim); }
+.wallet-card a.enter{
+  font-family:var(--f-mono); font-size:12.5px; font-weight:600; color:var(--ink);
+  display:flex; align-items:center; gap:10px; text-transform:uppercase; letter-spacing:0.03em;
+}
+.wallet-card a.enter .fill{ flex:1; border-bottom:1px dashed var(--line-dot); }
+.wallet-card a.enter .arrow{ color:var(--red); transition:transform .15s ease; }
+.wallet-card:hover a.enter .arrow{ transform:translateX(3px); }
+.wallet-card:hover a.enter{ color:var(--red); }
+
+/* ---------- Step blocks ---------- */
+.step{
+  display:grid; grid-template-columns:80px 1fr; gap:24px;
+  padding:32px 0; border-top:1px solid var(--line);
+}
+.step:first-of-type{ border-top:none; }
+.step .num{
+  font-family:var(--f-mono); font-size:13px; font-weight:600; color:var(--red);
+  padding-top:4px;
+}
+.step .num .of{ color:var(--ink-faint); }
+.step h3{ margin-bottom:10px; }
+.step p{ margin-bottom:10px; }
+.step ul.checklist{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+.step ul.checklist li{
+  font-size:14px; color:var(--ink); padding-left:26px; position:relative;
+  font-family:var(--f-mono);
+}
+.step ul.checklist li::before{
+  content:'x'; position:absolute; left:0; top:0; width:16px; height:16px;
+  border:1px solid var(--red); color:var(--red);
+  font-size:10px; line-height:14px; text-align:center; font-weight:700;
+}
+@media (max-width:620px){ .step{ grid-template-columns:1fr; gap:8px; } }
+
+/* ---------- Callouts ---------- */
+.callout{
+  padding:20px 22px; font-size:14px;
+  border:1px solid var(--line); background:var(--bg-raised); margin:18px 0;
+  border-left:3px solid var(--blue);
+}
+.callout.paper{
+  background:var(--blue-soft); border-color:var(--line); border-left-color:var(--blue);
+}
+.callout.paper strong{ color:var(--ink); }
+.callout.warn{
+  background:var(--red-soft); border-color:var(--line); border-left-color:var(--red);
+}
+.callout.warn .label{ color:var(--red); }
+.callout.verify{
+  background:var(--bg-raised); border-color:var(--line); border-left-color:var(--ink-dim);
+}
+.callout.verify .label{ color:var(--ink); }
+.callout .label{
+  font-family:var(--f-mono); font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
+  display:block; margin-bottom:8px; color:var(--blue);
+}
+.callout .label::before{ content:'[ '; }
+.callout .label::after{ content:' ]'; }
+
+/* ---------- Tables ---------- */
+table{ width:100%; border-collapse:collapse; font-size:14px; font-family:var(--f-mono); }
+thead th{
+  font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;
+  color:var(--ink-faint); text-align:left; padding:12px 14px; border-bottom:1px solid var(--line-dot);
+}
+tbody td{ padding:15px 14px; border-bottom:1px solid var(--line); color:var(--ink-dim); vertical-align:top; }
+tbody td:first-child{ color:var(--ink); font-weight:600; }
+tbody tr:last-child td{ border-bottom:none; }
+.pill{
+  display:inline-block; font-family:var(--f-mono); font-size:11px; font-weight:600; padding:2px 0;
+  color:var(--ink-dim);
+}
+.pill::before{ content:'['; color:var(--ink-faint); }
+.pill::after{ content:']'; color:var(--ink-faint); }
+.pill.yes{ color:var(--red); }
+.pill.yes::before, .pill.yes::after{ color:var(--red-dim); }
+.pill.no{ color:var(--ink-faint); }
+
+/* ---------- Spec strip (legacy, kept for compact use) ---------- */
+.spec-strip{
+  display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--line-dot);
+  background:var(--bg);
+}
+.spec-strip div{ padding:18px 20px; border-right:1px dashed var(--line-dot); }
+.spec-strip div:last-child{ border-right:none; }
+.spec-strip .k{ font-family:var(--f-mono); font-size:11px; text-transform:uppercase; color:var(--ink-faint); letter-spacing:0.05em; display:block; margin-bottom:8px; }
+.spec-strip .v{ font-family:var(--f-mono); font-size:14.5px; font-weight:600; color:var(--ink); }
+@media (max-width:700px){ .spec-strip{ grid-template-columns:repeat(2,1fr); } .spec-strip div:nth-child(2){ border-right:none; } }
+
+/* ---------- Feature grid (icon + label + description cards) ---------- */
+.feature-grid{
+  display:grid; border:1px solid var(--line-dot); background:var(--bg);
+}
+.feature-grid.with-lead{ grid-template-columns:1.05fr 1fr 1fr; }
+@media (max-width:820px){ .feature-grid.with-lead{ grid-template-columns:1fr 1fr; } }
+@media (max-width:560px){ .feature-grid.with-lead{ grid-template-columns:1fr; } }
+.feature-grid.cols-4{ grid-template-columns:repeat(4,1fr); }
+@media (max-width:820px){ .feature-grid.cols-4{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px){ .feature-grid.cols-4{ grid-template-columns:1fr; } }
+
+.lead-cell{
+  padding:34px 30px; display:flex; flex-direction:column; justify-content:center;
+  border-right:1px dashed var(--line-dot);
+  grid-row:1 / 3;
+}
+.lead-cell h3{ font-size:25px; margin-bottom:14px; }
+.lead-cell p{ font-size:14px; }
+.lead-cell p + p{ margin-top:12px; }
+@media (max-width:560px){ .lead-cell{ border-right:none; border-bottom:1px dashed var(--line-dot); } }
+
+.feature-cell{
+  padding:28px 26px; border-right:1px dashed var(--line-dot); border-bottom:1px dashed var(--line-dot);
+}
+.feature-cell.no-r{ border-right:none; }
+.feature-cell.no-b{ border-bottom:none; }
+@media (max-width:820px){ .feature-cell.no-r{ border-right:1px dashed var(--line-dot); } .feature-cell:nth-child(even){ border-right:none; } }
+@media (max-width:560px){ .feature-cell{ border-right:none !important; } }
+
+.ficon{
+  width:34px; height:34px; border:1px solid var(--line-dot);
+  display:flex; align-items:center; justify-content:center; color:var(--red);
+  margin-bottom:16px;
+}
+.ficon svg{ width:18px; height:18px; }
+.feature-cell h4{
+  font-family:var(--f-mono); font-size:13.5px; font-weight:700; color:var(--ink);
+  text-transform:uppercase; letter-spacing:0.03em; margin-bottom:10px;
+}
+.feature-cell p{ font-size:13.5px; line-height:1.6; }
+
+/* ---------- Seed grid (signature element) ---------- */
+.seed-grid{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  background:var(--line);
+  border:1px solid var(--line-dot);
+}
+@media (max-width:700px){ .seed-grid{ grid-template-columns:repeat(3,1fr); } }
+@media (max-width:460px){ .seed-grid{ grid-template-columns:repeat(2,1fr); } }
+.seed-slot{
+  background:var(--bg); padding:11px 12px;
+  display:flex; align-items:center; gap:9px;
+  font-family:var(--f-mono); font-size:13px;
+}
+.seed-slot .n{ color:var(--ink-faint); font-size:11px; width:16px; text-align:right; flex-shrink:0; }
+.seed-slot .w{ color:var(--ink-faint); letter-spacing:0.02em; }
+.seed-slot.filled{ background:var(--red-soft); }
+.seed-slot.filled .w{ color:var(--red); font-weight:600; }
+
+/* ---------- Footer ---------- */
+footer{ padding:44px 0; background:var(--bg); border-top:1px solid var(--line); }
+footer .wrap{
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+}
+footer a{ color:var(--ink-dim); font-weight:500; font-size:13px; font-family:var(--f-mono); transition:color .15s ease; }
+footer a:hover{ color:var(--red); }
+footer p{ font-family:var(--f-mono); font-size:12px; color:var(--ink-faint); letter-spacing:0.02em; }
+footer .footer-credit{
+  justify-content:center; margin-top:24px; padding-top:24px; border-top:1px dashed var(--line-dot);
+}
+footer .footer-credit a{ color:var(--ink-dim); font-weight:700; }
+footer .footer-credit a:hover{ color:var(--red); }
+
+/* ---------- Hero ---------- */
+.hero{
+  padding:90px 0 84px; position:relative; overflow:hidden;
+  background-image:radial-gradient(var(--line) 1px, transparent 1px);
+  background-size:24px 24px;
+  background-position:-12px -12px;
+}
+.hero-grid{
+  display:grid; grid-template-columns:0.85fr 1.15fr; gap:56px; align-items:center;
+}
+@media (max-width:900px){ .hero-grid{ grid-template-columns:1fr; } }
+.hero-content .kicker{ margin-bottom:16px; }
+.hero-content h1{ margin-bottom:22px; }
+.hero-content p.lead{ margin-bottom:32px; }
+.hero-actions{ display:flex; gap:12px; flex-wrap:wrap; }
+.hero-visual{
+  background:var(--bg); border:1px solid var(--line-dot); padding:26px;
+  position:relative;
+}
+.hero-visual::before,.hero-visual::after{
+  content:'+'; position:absolute; color:var(--ink-faint); font-size:14px; line-height:1;
+}
+.hero-visual::before{ top:8px; left:8px; }
+.hero-visual::after{ bottom:8px; right:8px; }
+
+/* ---------- Bottom CTA banner ---------- */
+.cta-banner{ padding:100px 0; text-align:left; }
+.cta-banner h2{
+  font-size:clamp(34px,6vw,64px); line-height:1; margin-bottom:26px;
+  text-shadow:0 0 30px rgba(243,244,247,0.25);
+}
+.cta-bar{ height:3px; background:var(--ink); margin-bottom:34px; position:relative; }
+.cta-bar::before{ content:''; position:absolute; left:0; top:-3px; width:9px; height:9px; background:var(--ink); }
+.cta-frame{ border:1px solid var(--line-dot); padding:18px; position:relative; }
+.cta-frame::before,.cta-frame::after{ content:''; position:absolute; width:14px; height:14px; border:1px solid var(--ink-faint); }
+.cta-frame::before{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+.cta-frame::after{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+.cta-frame a{
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  font-family:var(--f-mono); font-size:14px; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink);
+  padding:14px; border:1px solid var(--line-dot);
+}
+.cta-frame a:hover{ border-color:var(--red); color:var(--red); }
+
+/* Utility */
+.mt-8{ margin-top:8px; } .mt-16{margin-top:16px;} .mt-24{margin-top:24px;} .mt-40{margin-top:40px;}
+.center{ text-align:center; }
+.section-head{ max-width:640px; margin-bottom:52px; }
+.section-head.center{ max-width:640px; margin-left:auto; margin-right:auto; text-align:center; }
+.section-head p{ margin-top:14px; }
+
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="dot"></span>BITCOIN, OTRO DINERO</a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="historia.html" class="active">Historia</a>
+      <a href="bitcoin.html">Bitcoin</a>
+      <a href="lightning.html">Lightning</a>
+      <a href="autocustodia.html">Autocustodia</a>
+      <a href="otras-wallets.html">Otras</a>
+      <a href="hardware-wallets.html">Hardware</a>
+      <a href="escritorio.html">Escritorio</a>
+      <a href="nodo.html">Nodo</a>
+      <a href="semilla-offline.html">Semilla</a>
+    </div>
+    <a href="index.html#explora" class="nav-cta">Explorar</a>
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button">☀</button>
+    <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+</nav>
+
+
+<section style="padding-top:64px; padding-bottom:48px;">
+  <div class="wrap">
+    <div class="kicker">Antes de Bitcoin</div>
+    <div class="rule"></div>
+    <h1>Historia del dinero</h1>
+    <p class="lead mt-16">Para entender por qué Bitcoin es distinto, ayuda entender qué ha sido el dinero durante los últimos miles de años — y qué problema resuelve cada vez que cambia de forma. Bitcoin no salió de la nada: es la siguiente casilla en una línea que empieza con el trueque.</p>
+  </div>
+</section>
+
+<section class="tight">
+  <div class="wrap">
+    <div class="toc">
+      <a href="#trueque"><span class="n">00</span>Trueque</a>
+      <a href="#propiedades"><span class="n">01</span>Qué hace bueno al dinero</a>
+      <a href="#oro"><span class="n">02</span>El oro</a>
+      <a href="#papel"><span class="n">03</span>Recibos de papel</a>
+      <a href="#fiat"><span class="n">04</span>Dinero fiat</a>
+      <a href="#bitcoin"><span class="n">05</span>Bitcoin</a>
+      <a href="#generales"><span class="n">06</span>Los tres generales</a>
+    </div>
+  </div>
+</section>
+
+<section id="trueque" class="alt">
+  <div class="wrap">
+    <div class="kicker">00 — El punto de partida</div>
+    <div class="rule"></div>
+    <h2>El trueque y su problema</h2>
+    <p style="max-width:680px; margin-top:14px;">Antes de que existiera el dinero, para conseguir algo tenías que ofrecer directamente otra cosa a cambio. Un pescador que quería zapatos necesitaba encontrar a un zapatero que, además, quisiera pescado ese mismo día. Los economistas llaman a esto la <strong style="color:var(--ink);">doble coincidencia de deseos</strong>: necesitas encontrar a alguien que tenga lo que quieres y quiera lo que tienes, al mismo tiempo.</p>
+    <p style="max-width:680px; margin-top:14px;">Cuanto más grande y compleja se vuelve una sociedad, más veces falla esa coincidencia. El trueque funciona en un pueblo pequeño; se rompe en una ciudad, y es casi imposible entre desconocidos a distancia. Hacía falta algo intermedio: un objeto que todos aceptaran, no porque lo quisieran usar, sino porque sabían que otros también lo aceptarían después. Eso es, en esencia, el dinero.</p>
+  </div>
+</section>
+
+<section id="propiedades">
+  <div class="wrap">
+    <div class="kicker">01 — El criterio</div>
+    <div class="rule"></div>
+    <h2>¿Qué hace bueno al dinero?</h2>
+    <p style="max-width:680px; margin-top:14px;">A lo largo de la historia, distintas sociedades probaron con conchas, sal, ganado, piedras enormes y metales. Los que funcionaron mejor y más tiempo compartían las mismas seis propiedades — y son exactamente las que vamos a usar como vara de medir en el resto de esta página.</p>
+
+    <div class="feature-grid cols-4 mt-32">
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10"></path><path d="M5 7l-3 6a3 3 0 0 0 6 0z"></path><path d="M19 7l-3 6a3 3 0 0 0 6 0z"></path><path d="M5 7h14"></path></svg></div>
+        <h4>Escasez</h4>
+        <p>No se puede crear de la nada, o crearlo cuesta mucho esfuerzo real.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="8" rx="5" ry="3"></ellipse><path d="M3 8v4c0 1.7 2.2 3 5 3s5-1.3 5-3V8"></path><ellipse cx="16" cy="15" rx="5" ry="3"></ellipse><path d="M11 15v3c0 1.7 2.2 3 5 3s5-1.3 5-3v-3"></path></svg></div>
+        <h4>Divisibilidad</h4>
+        <p>Se puede partir en unidades pequeñas para pagos de cualquier tamaño.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"></path><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"></path></svg></div>
+        <h4>Portabilidad</h4>
+        <p>Se puede transportar y transferir sin un esfuerzo enorme.</p>
+      </div>
+      <div class="feature-cell no-b no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
+        <h4>Durabilidad</h4>
+        <p>No se degrada, pudre ni desaparece con el tiempo.</p>
+      </div>
+      <div class="feature-cell no-b" style="grid-column:span 2;">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9"></path><path d="M16 7l3 3"></path><path d="M13 10l2 2"></path></svg></div>
+        <h4>Verificabilidad</h4>
+        <p>Cualquiera puede comprobar que es genuino, sin depender de la palabra de otro.</p>
+      </div>
+      <div class="feature-cell no-b no-r" style="grid-column:span 2;">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+        <h4>Fungibilidad</h4>
+        <p>Una unidad vale exactamente lo mismo que cualquier otra unidad igual.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="oro" class="alt">
+  <div class="wrap">
+    <div class="kicker">02 — El primer gran ganador</div>
+    <div class="rule"></div>
+    <h2>El oro</h2>
+    <p style="max-width:680px; margin-top:14px;">De todo lo que la humanidad probó, el oro ganó casi en cada civilización que tuvo acceso a él, de forma independiente. No es casualidad: cumple las seis propiedades mejor que casi cualquier otra cosa disponible en la naturaleza. Es escaso, no se oxida, se puede fundir en cualquier cantidad, y es exactamente igual de valioso un gramo en Egipto que un gramo en China.</p>
+
+    <div class="callout paper mt-24">
+      <span class="label">La analogía clave</span>
+      El oro es escaso porque <strong>cuesta trabajo real sacarlo de la tierra</strong>: hay que buscarlo, excavarlo, refinarlo. Nadie puede inventar oro nuevo de la nada — solo minarlo, con esfuerzo y energía verificables. Este principio, "cuesta producirlo, por eso es confiable", es exactamente el mismo que usa Bitcoin. Solo que en vez de picos y palas, usa energía eléctrica y hardware especializado resolviendo un acertijo matemático — lo que en el sitio ya conoces como <a href="bitcoin.html">prueba de trabajo</a>.
+    </div>
+  </div>
+</section>
+
+<section id="papel">
+  <div class="wrap">
+    <div class="kicker">03 — El primer atajo</div>
+    <div class="rule"></div>
+    <h2>Recibos de papel</h2>
+    <p style="max-width:680px; margin-top:14px;">El oro tiene un problema práctico: pesa. Cargar con él para pagos grandes o viajes largos era lento y peligroso. La solución, hace varios siglos, fue dejar el oro guardado con un orfebre de confianza y llevar encima solo un papel que decía "este papel vale X de oro, guardado en la bóveda de fulano". Ese recibo empezó a circular como si fuera el oro mismo — nació el billete de banco.</p>
+
+    <div class="step">
+      <div class="num"><span class="of">01 /</span> 03</div>
+      <div>
+        <h3>El oro se queda en la bóveda</h3>
+        <p>El orfebre —y más adelante el banco— guarda tu oro físico y te entrega un papel como comprobante.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">02 /</span> 03</div>
+      <div>
+        <h3>El papel circula en su lugar</h3>
+        <p>Es mucho más práctico pagar con papel que con lingotes, así que la gente empieza a preferirlo, aunque el oro real nunca se mueva.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">03 /</span> 03</div>
+      <div>
+        <h3>Ahora dependes de que el banco sea honesto</h3>
+        <p>El papel solo vale algo si confías en que el banco realmente tiene el oro que dice tener, y te lo va a devolver cuando lo pidas.</p>
+      </div>
+    </div>
+
+    <div class="callout warn mt-24">
+      <span class="label">La analogía clave</span>
+      Este es exactamente el mismo compromiso que haces hoy con una wallet <strong style="color:var(--ink);">custodial</strong> como Wallet of Satoshi o Strike: es cómoda, pero un tercero guarda tus llaves reales y tú solo tienes "un recibo" (tu saldo en su app). Si ese tercero quiebra, te congela la cuenta, o simplemente no tenía el respaldo que decía tener, tu papel deja de valer algo — pase lo que pase con el oro real. Es la razón por la que este sitio insiste tanto en la <a href="autocustodia.html">autocustodia</a>: es la diferencia entre tener el oro y tener solo el recibo.
+    </div>
+  </div>
+</section>
+
+<section id="fiat" class="alt">
+  <div class="wrap">
+    <div class="kicker">04 — Cuando el papel dejó de ser oro</div>
+    <div class="rule"></div>
+    <h2>Dinero fiat</h2>
+    <p style="max-width:680px; margin-top:14px;">Durante buena parte del siglo XX, muchas monedas del mundo seguían el <strong style="color:var(--ink);">patrón oro</strong>: cada billete emitido representaba una cantidad fija de oro en las reservas del gobierno. En 1971, Estados Unidos rompió ese vínculo — el llamado "Nixon Shock" — y el dólar (y casi todas las monedas del mundo tras él) pasó a valer lo que valía únicamente porque el gobierno lo decía. Eso es lo que significa <strong style="color:var(--ink);">fiat</strong>: "que se haga", por decreto, sin respaldo físico detrás.</p>
+    <p style="max-width:680px; margin-top:14px;">A partir de ahí, ya no hay un límite físico para cuánto dinero se puede crear. Un banco central puede imprimir más cuando lo decide. Eso resuelve problemas a corto plazo, pero también significa que la escasez —una de las seis propiedades que vimos arriba— desaparece por completo.</p>
+
+    <div class="feature-grid cols-4 mt-32">
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="8" rx="1"></rect><path d="M7 8V4h10v4M7 16v4h10v-4"></path></svg></div>
+        <h4>Sin límite de emisión</h4>
+        <p>Un banco central puede crear más unidades cuando lo decide.</p>
+      </div>
+      <div class="feature-cell no-r no-b">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"></path><path d="M10 13h4"></path></svg></div>
+        <h4>Depende de la confianza</h4>
+        <p>Vale lo que vale porque el gobierno y la gente aceptan que valga eso.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bitcoin">
+  <div class="wrap">
+    <div class="kicker">05 — De vuelta a la escasez, pero digital</div>
+    <div class="rule"></div>
+    <h2>Bitcoin</h2>
+    <p style="max-width:680px; margin-top:14px;">Bitcoin no es una idea completamente nueva — es una respuesta directa a esta historia. Trae de vuelta la escasez real que tenía el oro (nadie puede "imprimir" bitcoin de la nada, cuesta energía real minarlo), pero resuelve el problema que llevó al oro a depender de bancos: gracias a la blockchain, cualquiera puede verificar el saldo y el historial completo sin tener que confiar en un tercero que "guarde el oro" por ti.</p>
+
+    <table class="mt-32">
+      <thead><tr><th>Propiedad</th><th>Trueque</th><th>Oro</th><th>Papel-moneda (patrón oro)</th><th>Fiat</th><th>Bitcoin</th></tr></thead>
+      <tbody>
+        <tr><td>Escasez</td><td><span class="pill no">No</span></td><td><span class="pill yes">Sí</span></td><td><span class="pill yes">Sí (indirecta)</span></td><td><span class="pill no">No</span></td><td><span class="pill yes">Sí (21M fijos)</span></td></tr>
+        <tr><td>Portabilidad</td><td><span class="pill no">No</span></td><td><span class="pill no">Limitada</span></td><td><span class="pill yes">Sí</span></td><td><span class="pill yes">Sí</span></td><td><span class="pill yes">Sí (global, instantánea)</span></td></tr>
+        <tr><td>Divisibilidad</td><td><span class="pill no">No</span></td><td><span class="pill yes">Sí</span></td><td><span class="pill yes">Sí</span></td><td><span class="pill yes">Sí</span></td><td><span class="pill yes">Sí (hasta satoshis)</span></td></tr>
+        <tr><td>Verificable sin terceros</td><td><span class="pill yes">Sí</span></td><td><span class="pill yes">Sí (con esfuerzo)</span></td><td><span class="pill no">No</span></td><td><span class="pill no">No</span></td><td><span class="pill yes">Sí (blockchain pública)</span></td></tr>
+        <tr><td>¿Necesita confiar en un tercero?</td><td><span class="pill no">No</span></td><td><span class="pill no">No</span></td><td><span class="pill yes">Sí (el banco)</span></td><td><span class="pill yes">Sí (el banco central)</span></td><td><span class="pill no">No, si haces autocustodia</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout mt-24">
+      <span class="label">En una frase</span>
+      Bitcoin intenta ser lo mejor de cada etapa a la vez: la escasez verificable del oro, la portabilidad y divisibilidad del dinero fiat, y ninguna de las dos dependencias en un tercero que hicieron falta para conseguir eso antes.
+    </div>
+  </div>
+</section>
+
+<section id="generales" class="alt">
+  <div class="wrap">
+    <div class="kicker">06 — El problema que nadie había resuelto</div>
+    <div class="rule"></div>
+    <h2>Los tres generales</h2>
+    <p style="max-width:680px; margin-top:14px;">Hay una pregunta que quedó sin responder durante décadas de informática: en una red donde nadie se conoce ni confía entre sí, y donde cualquiera podría ser un traidor, ¿cómo se pone de acuerdo todo el mundo sobre qué es verdad? Se conoce como el <strong style="color:var(--ink);">Problema de los Generales Bizantinos</strong>, y esta es una versión simplificada con tres generales — la analogía perfecta para entender qué hizo tan revolucionario a Bitcoin.</p>
+
+    <div class="kicker mt-40">El dilema</div>
+    <div class="rule"></div>
+
+    <div class="step">
+      <div class="num"><span class="of">01 /</span> 04</div>
+      <div>
+        <h3>El objetivo</h3>
+        <p>Tres generales del mismo ejército acampan en colinas separadas alrededor de un castillo. Para ganar, deben atacar todos a la vez — si solo uno o dos atacan, el enemigo los aplasta.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">02 /</span> 04</div>
+      <div>
+        <h3>El problema de comunicación</h3>
+        <p>No hay teléfonos ni internet. La única forma de coordinarse es enviando mensajeros a pie de un campamento a otro.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">03 /</span> 04</div>
+      <div>
+        <h3>La amenaza</h3>
+        <p>Es muy posible que uno de los tres generales sea un traidor. Y aunque los tres fueran leales, un mensajero podría ser interceptado y su mensaje alterado en el camino.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num"><span class="of">04 /</span> 04</div>
+      <div>
+        <h3>El caos</h3>
+        <p>El General 1 envía "ataquemos al amanecer". El General 2 —el traidor— le dice al General 3 "retirémonos", y al General 1 le responde "de acuerdo, atacamos". Al amanecer, el General 1 ataca solo, el General 3 se retira confundido, y el ejército leal queda destruido.</p>
+      </div>
+    </div>
+
+    <div class="callout warn mt-24">
+      <span class="label">La pregunta central</span>
+      Sin una autoridad central de confianza que dé la orden única, ¿cómo llegan a un acuerdo absoluto actores que no se conocen —y que podrían ser traidores— a través de un canal de comunicación inseguro?
+    </div>
+  </div>
+</section>
+
+<section id="generales-bitcoin">
+  <div class="wrap">
+    <div class="kicker">La misma pregunta, en dinero</div>
+    <div class="rule"></div>
+    <h2>Cómo se traduce a Bitcoin</h2>
+    <p style="max-width:680px; margin-top:14px;">Cambia el escenario militar por uno financiero y el problema es idéntico. Antes de 2008, la única solución conocida era poner un "general supremo" en el medio — un banco central, Visa, PayPal — que dijera qué era real. Si ese intermediario fallaba o era corrupto, todo el sistema caía con él.</p>
+
+    <table class="mt-24">
+      <thead><tr><th>En la analogía</th><th>En Bitcoin</th></tr></thead>
+      <tbody>
+        <tr><td>Los generales</td><td>Los nodos de la red — computadoras repartidas por el mundo que no se conocen ni confían entre sí</td></tr>
+        <tr><td>Los mensajeros</td><td>Las transacciones, viajando por internet</td></tr>
+        <tr><td>Los traidores</td><td>Atacantes que intentan gastar el mismo dinero dos veces o alterar el historial de saldos</td></tr>
+        <tr><td>El plan de ataque</td><td>La blockchain: el libro contable en el que todos los nodos deben coincidir por completo</td></tr>
+      </tbody>
+    </table>
+
+    <div class="kicker mt-40">La solución de Bitcoin</div>
+    <div class="rule"></div>
+    <p style="max-width:680px; margin-top:10px;">Satoshi Nakamoto resolvió el dilema introduciendo un costo físico e imposible de falsificar a la mensajería — lo que ya conoces de esta página como <a href="bitcoin.html">prueba de trabajo</a>.</p>
+
+    <div class="feature-grid cols-4 mt-32">
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l7-7"></path><path d="M9 15c-3-3-4-7-2-10 3 1 6 3 8 6"></path><circle cx="17" cy="7" r="1"></circle></svg></div>
+        <h4>El costo de mentir</h4>
+        <p>En la analogía, cada mensaje válido exige un esfuerzo enorme — como esculpirlo en una roca pesada. Enviar un mensaje falso cuesta esa misma cantidad absurda de tiempo y energía.</p>
+      </div>
+      <div class="feature-cell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"></path><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"></path></svg></div>
+        <h4>La cadena de bloques</h4>
+        <p>Cada mensaje nuevo hace referencia física al anterior. Alterar uno del pasado exige rehacer toda la montaña de rocas acumulada encima — cada vez más caro cuanto más vieja es.</p>
+      </div>
+      <div class="feature-cell no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg></div>
+        <h4>La mayoría leal gana</h4>
+        <p>Mientras la mayoría de los mineros sea honesta, la cadena legítima crece más rápido de lo que cualquier traidor solitario puede fabricar. Los demás simplemente ignoran cualquier bloque sin ese trabajo acumulado.</p>
+      </div>
+      <div class="feature-cell no-b no-r">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+        <h4>Honestidad más rentable</h4>
+        <p>Al unir criptografía con consumo de energía real, Bitcoin logró que ser honesto sea más rentable que ser traidor — por primera vez, sin necesidad de conocerse ni confiar entre sí.</p>
+      </div>
+    </div>
+
+    <div class="callout paper mt-24">
+      <span class="label">Por qué importa</span>
+      Este es el mismo principio que ya viste en la sección del oro: algo escaso porque cuesta esfuerzo real producirlo. La diferencia es que Bitcoin usa ese costo no solo para crear escasez, sino para que todos los nodos del mundo se pongan de acuerdo sobre la verdad, sin que nadie tenga que confiar en nadie.
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div class="wrap">
+    <h2>Sigue con<br>los fundamentos</h2>
+    <div class="cta-bar"></div>
+    <div class="cta-frame">
+      <a href="bitcoin.html"><span>Ver cómo funciona Bitcoin por dentro</span><span>&gt;&gt;&gt;</span></a>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <div class="wrap">
+    <p><a href="index.html">← Inicio</a></p>
+    <p><a href="bitcoin.html">¿Qué es Bitcoin? →</a></p>
+  </div>
+  <div class="wrap footer-credit">
+    <p>Creado por <a href="https://x.com/quemadera" target="_blank" rel="noopener noreferrer">@quemadera</a></p>
+  </div>
+</footer>
+
+<script>
+// Nav toggle (mobile) + active link
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('.nav-links');
+  if (toggle && links) {
+    toggle.addEventListener('click', () => {
+      const isOpen = links.classList.toggle('open');
+      toggle.textContent = isOpen ? '✕' : '☰';
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      links.classList.remove('open');
+      toggle.textContent = '☰';
+      toggle.setAttribute('aria-expanded', 'false');
+    }));
+  }
+
+  const here = location.pathname.split('/').pop() || 'index.html';
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    const href = a.getAttribute('href');
+    if (href === here) a.classList.add('active');
+  });
+
+  // Theme toggle (light/dark)
+  const themeBtn = document.getElementById('themeToggle');
+  const THEME_KEY = 'autocustodia-theme';
+  function setIcon(theme){
+    if (themeBtn) themeBtn.textContent = theme === 'light' ? '☾' : '☀';
+  }
+  setIcon(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const next = isLight ? 'dark' : 'light';
+      if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      else document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      setIcon(next);
+    });
+  }
+});
+
+</script>
+</body>
+</html>

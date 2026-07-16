@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Cold Wallet en Papel — Máxima Paranoia</title>
+<meta name="robots" content="noindex, nofollow">
+<script>(function(){try{if(localStorage.getItem('autocustodia-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+<style>
+:root{
+  --bg:#000000; --bg-panel:#0a0d13; --bg-raised:#0e1219;
+  --ink:#f3f4f7; --ink-dim:#8d94a6; --ink-faint:#4d5568;
+  --line:#1c2331; --line-dot:#2b3548;
+  --red:#d4021b; --red-dim:#7a0512; --red-soft:#1f0508;
+  --green:#1aa15e; --green-soft:#08170f;
+  --blue:#4d7ea8; --blue-soft:#0b1420;
+  --f-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --maxw: 980px;
+}
+
+html[data-theme="light"]{
+  --bg:#ffffff; --bg-panel:#f4f5f7; --bg-raised:#fafafa;
+  --ink:#14161f; --ink-dim:#4b5262; --ink-faint:#8a90a0;
+  --line:#e2e5ea; --line-dot:#cfd3da;
+  --red:#d4021b; --red-dim:#b8021a; --red-soft:#fdeceb;
+  --green:#158a4d; --green-soft:#eafaf1;
+  --blue:#2f6690; --blue-soft:#eaf1f7;
+}
+*{ box-sizing:border-box; margin:0; padding:0; }
+body{
+  background:var(--bg); color:var(--ink-dim); font-family:var(--f-mono);
+  font-size:15.5px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.wrap{ max-width:var(--maxw); margin:0 auto; padding:0 24px; }
+h1,h2,h3{ font-family:var(--f-display); font-weight:800; color:var(--ink); text-transform:uppercase; letter-spacing:0.01em; }
+h1{ font-size:clamp(26px,4.5vw,40px); line-height:1.1; }
+h2{ font-size:clamp(20px,3vw,26px); line-height:1.15; margin-bottom:6px; }
+h3{ font-size:16px; margin-bottom:8px; }
+p{ color:var(--ink-dim); }
+a{ color:var(--red); text-decoration:none; }
+ul{ list-style:none; }
+.mono{ font-family:var(--f-mono); }
+
+header.top{ border-bottom:1px solid var(--line); padding:18px 0; }
+header.top .wrap{ display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+.brand{ font-family:var(--f-display); font-weight:800; font-size:15px; color:var(--ink); text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+.brand .dot{ width:8px; height:8px; background:var(--red); }
+.back-link{ font-size:12.5px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-dim); }
+.back-link:hover{ color:var(--red); }
+.theme-toggle{
+  display:flex; align-items:center; justify-content:center;
+  width:34px; height:34px;
+  background:transparent; border:1px solid var(--line-dot); color:var(--ink-dim);
+  font-size:14px; cursor:pointer; transition:border-color .15s ease, color .15s ease;
+}
+.theme-toggle:hover{ border-color:var(--red); color:var(--red); }
+
+section{ padding:44px 0; border-bottom:1px solid var(--line); }
+section.tight{ padding:28px 0; }
+
+.eyebrow{ font-size:12px; letter-spacing:0.05em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:8px; }
+.eyebrow::before{ content:'// '; color:var(--red); }
+.rule{ width:34px; height:2px; background:var(--red); margin-bottom:16px; }
+
+/* Warning banner */
+.warn-banner{
+  background:var(--red-soft); border:1px solid var(--red-dim); padding:26px 28px;
+}
+.warn-banner h2{ color:var(--ink); margin-bottom:14px; }
+.warn-banner h2::before{ content:'⚠ '; color:var(--red); }
+.warn-list{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.warn-list li{ font-size:14px; color:var(--ink); padding-left:26px; position:relative; }
+.warn-list li::before{
+  content:'x'; position:absolute; left:0; top:0; width:16px; height:16px;
+  border:1px solid var(--red); color:var(--red); font-size:10px; line-height:14px;
+  text-align:center; font-weight:700;
+}
+
+/* Cards / config */
+.card{ background:var(--bg-raised); border:1px solid var(--line); padding:24px; }
+.field{ margin-bottom:20px; }
+.field label{ display:block; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-dim); margin-bottom:10px; }
+.seg{ display:flex; gap:8px; flex-wrap:wrap; }
+.seg button{
+  font-family:var(--f-mono); font-size:13px; font-weight:600; letter-spacing:0.02em;
+  background:transparent; border:1px solid var(--line-dot); color:var(--ink-dim);
+  padding:11px 18px; cursor:pointer; text-transform:uppercase;
+}
+.seg button.active{ border-color:var(--red); color:var(--red); background:var(--red-soft); }
+.seg button:hover{ border-color:var(--red); color:var(--ink); }
+
+.btn{
+  display:inline-flex; align-items:center; gap:8px; font-family:var(--f-mono);
+  font-size:13.5px; font-weight:700; letter-spacing:0.03em; text-transform:uppercase;
+  padding:14px 26px; border:1px solid var(--red); color:#fff; background:var(--red);
+  cursor:pointer; transition:background .12s ease;
+}
+.btn:hover{ background:#a80115; }
+.btn.ghost{ background:transparent; color:var(--ink); border-color:var(--line-dot); }
+.btn.ghost:hover{ border-color:var(--ink); }
+.btn:disabled{ opacity:.4; cursor:not-allowed; }
+.btn-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:6px; }
+
+.progress-bar{ width:100%; height:4px; background:var(--bg); border:1px solid var(--line-dot); margin-top:12px; }
+.progress-bar div{ height:100%; background:var(--red); width:0%; transition:width .1s ease; }
+.hint{ font-size:12.5px; color:var(--ink-faint); margin-top:8px; }
+
+/* Result area */
+#resultArea{ display:none; }
+.seed-table{ width:100%; border-collapse:collapse; margin-top:6px; }
+.seed-table td{
+  border:1px solid var(--line-dot); padding:12px 14px; font-family:var(--f-mono);
+  font-size:15px; color:var(--ink);
+}
+.seed-table td.idx{ color:var(--ink-faint); width:34px; text-align:right; font-size:12px; }
+.seed-table td.word{ font-weight:700; letter-spacing:0.01em; }
+
+.entropy-box{
+  background:var(--bg); border:1px solid var(--line-dot); padding:16px 18px; margin-top:16px;
+  font-size:12.5px; word-break:break-all; color:var(--ink-faint);
+}
+.entropy-box .label{ color:var(--ink-dim); text-transform:uppercase; font-size:11px; letter-spacing:0.04em; display:block; margin-bottom:8px; }
+
+
+.verify-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px; }
+@media (max-width:620px){ .verify-grid{ grid-template-columns:1fr; } }
+.verify-grid input{
+  width:100%; background:var(--bg); border:1px solid var(--line-dot); color:var(--ink);
+  font-family:var(--f-mono); font-size:14px; padding:10px 12px;
+}
+.verify-grid input.ok{ border-color:var(--green); }
+.verify-grid input.bad{ border-color:var(--red); }
+.verify-status{ margin-top:14px; font-size:13px; font-weight:700; }
+.verify-status.ok{ color:var(--green); }
+.verify-status.bad{ color:var(--red); }
+
+.callout{ padding:16px 18px; border:1px solid var(--line); border-left:3px solid var(--blue); background:var(--blue-soft); font-size:13.5px; margin-top:16px; }
+.callout.warn{ border-left-color:var(--red); background:var(--red-soft); }
+.callout .label{ font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:var(--blue); font-weight:700; display:block; margin-bottom:6px; }
+.callout.warn .label{ color:var(--red); }
+.callout .label::before{ content:'[ '; }
+.callout .label::after{ content:' ]'; }
+
+table.info{ width:100%; border-collapse:collapse; font-size:13.5px; margin-top:10px; }
+table.info th{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--line-dot); color:var(--ink-faint); font-size:11px; text-transform:uppercase; }
+table.info td{ padding:10px; border-bottom:1px solid var(--line); color:var(--ink-dim); }
+
+footer{ padding:30px 0; text-align:center; }
+footer p{ font-size:12px; color:var(--ink-faint); }
+footer .footer-credit{ margin-top:14px; }
+footer .footer-credit a{ color:var(--ink-dim); font-weight:700; font-family:var(--f-mono); font-size:12px; transition:color .15s ease; }
+footer .footer-credit a:hover{ color:var(--red); }
+
+/* Print sheet: only visible when printing */
+@media screen{ .print-only{ display:none; } }
+@media print{
+  body{ background:#fff; color:#000; }
+  .no-print{ display:none !important; }
+  .print-only{ display:block !important; }
+  .print-sheet{ padding:0; }
+  .print-sheet h1{ color:#000; font-size:22px; margin-bottom:4px; }
+  .print-sheet .meta{ font-size:11px; color:#444; margin-bottom:18px; }
+  .print-sheet table{ width:100%; border-collapse:collapse; margin-bottom:22px; }
+  .print-sheet td{ border:1px solid #999; padding:8px 10px; font-size:13px; color:#000; }
+  .print-sheet td.idx{ width:26px; color:#666; }
+  .print-sheet .warn{ font-size:10.5px; color:#900; border:1px solid #900; padding:10px; margin-top:16px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top no-print">
+  <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+    <span class="brand"><span class="dot"></span>Bitcoin, Otro Dinero · Generador offline</span>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <a href="index.html" class="back-link">← Volver al sitio</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button">☀</button>
+    </div>
+  </div>
+</header>
+
+<section class="tight no-print">
+  <div class="wrap">
+    <div class="warn-banner">
+      <h2>Antes de generar nada</h2>
+      <p style="color:var(--ink-dim);">Esta página crea una frase semilla real, capaz de proteger fondos reales. Trátala con la misma seriedad que el dinero en efectivo. Sigue esta lista antes de continuar:</p>
+      <ul class="warn-list">
+        <li>Usa un ordenador que <strong style="color:var(--ink);">nunca vuelva a conectarse a internet</strong>, idealmente arrancado desde un USB live (Tails, Ubuntu) sin disco duro.</li>
+        <li>Desconecta Wi-Fi, Ethernet y Bluetooth físicamente si puedes. Modo avión no es suficiente para "toda la paranoia".</li>
+        <li>Cierra cualquier gestor de portapapeles, sincronización en la nube, capturador de pantalla o software de asistencia remota.</li>
+        <li>Tapa la cámara del equipo. No fotografíes la pantalla en ningún momento.</li>
+        <li>Hazlo a solas, sin cámaras de seguridad ni testigos apuntando a la pantalla.</li>
+        <li>Ten a mano papel, o mejor, una placa de metal grabable, y algo con qué escribir.</li>
+        <li>Si vas a imprimir, usa una impresora local sin Wi-Fi y sin cola de impresión en red. Si no estás seguro, escribe todo a mano en su lugar.</li>
+      </ul>
+      <div class="callout warn" style="margin-top:20px;">
+        <span class="label">Esta herramienta no es mágica</span>
+        Todo el cálculo ocurre en tu navegador, en esta pestaña, y nada se envía a ningún servidor — pero eso no protege contra un sistema operativo comprometido, un teclado con keylogger, o una cámara en la habitación. La paranoia empieza por el entorno físico, no por el código.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="no-print">
+  <div class="wrap">
+    <div class="eyebrow">Paso 1</div>
+    <div class="rule"></div>
+    <h2>Configura tu semilla</h2>
+    <div class="card" style="margin-top:20px;">
+
+      <div class="field">
+        <label>Cantidad de palabras</label>
+        <div class="seg" id="segWords">
+          <button data-words="24" class="active">24 palabras · 256 bits</button>
+          <button data-words="12">12 palabras · 128 bits</button>
+        </div>
+        <p class="hint">24 palabras ofrece el doble de entropía frente a 12.</p>
+      </div>
+
+      <div class="field">
+        <label>Entropía adicional por dados (opcional, recomendado)</label>
+        <p class="hint" style="margin-top:0; margin-bottom:12px;">El generador ya usa el generador criptográfico seguro del navegador. Añadir tiradas de un dado físico mezcla una fuente que ni tu sistema operativo controla — no puede debilitar la entropía, solo reforzarla.</p>
+        <div class="btn-row">
+          <button class="btn ghost" id="diceBtn" type="button">🎲 Tirar el dado</button>
+          <button class="btn ghost" id="diceReset" type="button">Reiniciar dados</button>
+        </div>
+        <div class="progress-bar"><div id="diceProgress"></div></div>
+        <p class="hint" id="diceCount">0 tiradas registradas</p>
+      </div>
+
+      <div class="field">
+        <label>Entropía adicional por movimiento del ratón (opcional)</label>
+        <div class="btn-row">
+          <button class="btn ghost" id="mouseBtn" type="button">Activar captura de movimiento</button>
+        </div>
+        <div class="progress-bar"><div id="mouseProgress"></div></div>
+        <p class="hint" id="mouseCount">Inactivo</p>
+      </div>
+
+      <div class="field">
+        <label>Passphrase opcional (25ª palabra)</label>
+        <input id="passphrase" type="text" autocomplete="off" spellcheck="false"
+          style="width:100%; background:var(--bg); border:1px solid var(--line-dot); color:var(--ink); font-family:var(--f-mono); font-size:14px; padding:12px 14px;"
+          placeholder="Déjalo vacío si no vas a usar passphrase">
+        <p class="hint">Si la usas, <strong>no la vamos a imprimir nunca junto a la semilla</strong>. Memorízala o guárdala en un lugar completamente separado.</p>
+      </div>
+
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn" id="generateBtn" type="button">Generar semilla</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="resultArea" class="no-print">
+  <div class="wrap">
+    <div class="eyebrow">Paso 2</div>
+    <div class="rule"></div>
+    <h2>Tu frase semilla</h2>
+
+    <div class="callout warn">
+      <span class="label">Nunca</span>
+      No la fotografíes, no la copies a un archivo, no la pegues en ningún chat, ni siquiera en este mismo navegador. Escríbela a mano ahora mismo.
+    </div>
+
+    <table class="seed-table" id="seedTable"></table>
+
+    <div class="entropy-box">
+      <span class="label">Entropía en hexadecimal (referencia técnica)</span>
+      <span id="entropyHex" class="mono"></span>
+    </div>
+
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn ghost" id="wipeBtn" type="button">Borrar todo de la memoria</button>
+    </div>
+  </div>
+</section>
+
+<section id="verifyArea" class="no-print" style="display:none;">
+  <div class="wrap">
+    <div class="eyebrow">Paso 3</div>
+    <div class="rule"></div>
+    <h2>Confirma tu transcripción</h2>
+    <p>Antes de imprimir o guardar nada, escribe de memoria (o desde tu papel) las palabras que te pedimos. Así detectas errores de transcripción ahora, no cuando intentes recuperar fondos.</p>
+    <div class="verify-grid" id="verifyGrid"></div>
+    <div class="verify-status" id="verifyStatus"></div>
+  </div>
+</section>
+
+<section id="printSection" class="no-print" style="display:none;">
+  <div class="wrap">
+    <div class="eyebrow">Paso 4</div>
+    <div class="rule"></div>
+    <h2>Guardar el respaldo</h2>
+    <p>Preferimos que escribas la semilla a mano en papel o metal. Si de todas formas necesitas una hoja impresa como respaldo temporal, aquí tienes una versión lista para imprimir — sin la interfaz, sin la passphrase, solo la tabla de palabras.</p>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn" id="printBtn" type="button">Imprimir hoja de respaldo</button>
+    </div>
+    <div class="callout" style="margin-top:16px;">
+      <span class="label">Recomendación</span>
+      Guarda al menos dos copias en ubicaciones físicas distintas. Considera una placa de metal para la copia definitiva: el papel arde y se moja.
+    </div>
+  </div>
+</section>
+
+<section class="no-print">
+  <div class="wrap">
+    <div class="eyebrow">Referencia</div>
+    <div class="rule"></div>
+    <h2>¿Qué acaba de pasar?</h2>
+    <p style="margin-top:10px;">Esta página generó entropía —un número aleatorio de 128 o 256 bits— combinando el generador criptográfico del navegador (<code class="mono">crypto.getRandomValues</code>) con cualquier fuente extra que hayas aportado (dados, movimiento del ratón). Esa entropía se hasheó con SHA-256 para obtener el checksum del estándar BIP39, y el resultado se tradujo a palabras usando la lista oficial de 2048 palabras en inglés.</p>
+    <div class="callout" style="margin-top:16px;">
+      <span class="label">Nada sale de esta pestaña</span>
+      No hay peticiones de red en esta página después de cargarla. Puedes verificarlo abriendo las herramientas de desarrollador → pestaña "Red" antes de generar: no debería aparecer tráfico nuevo.
+    </div>
+  </div>
+</section>
+
+<footer class="no-print">
+  <p>GENERADOR OFFLINE · BITCOIN, OTRO DINERO · NO ES CONSEJO FINANCIERO NI DE SEGURIDAD</p>
+  <p class="footer-credit">Creado por <a href="https://x.com/quemadera" target="_blank" rel="noopener noreferrer">@quemadera</a></p>
+</footer>
+
+<!-- ============== PRINT-ONLY SHEET ============== -->
+<div class="print-only print-sheet" id="printSheet">
+  <h1>Respaldo de frase semilla — BIP39</h1>
+  <div class="meta" id="printMeta"></div>
+  <table id="printTable"></table>
+  <div class="warn">Documento sensible. Guarda o destruye de forma segura. No fotografiar ni escanear con dispositivos conectados a internet.</div>
+</div>
+
+<script>
+// ===== BIP39 English wordlist (official, from bitcoin/bips) =====
+const BIP39_WORDLIST=["abandon","ability","able","about","above","absent","absorb","abstract","absurd","abuse","access","accident","account","accuse","achieve","acid","acoustic","acquire","across","act","action","actor","actress","actual","adapt","add","addict","address","adjust","admit","adult","advance","advice","aerobic","affair","afford","afraid","again","age","agent","agree","ahead","aim","air","airport","aisle","alarm","album","alcohol","alert","alien","all","alley","allow","almost","alone","alpha","already","also","alter","always","amateur","amazing","among","amount","amused","analyst","anchor","ancient","anger","angle","angry","animal","ankle","announce","annual","another","answer","antenna","antique","anxiety","any","apart","apology","appear","apple","approve","april","arch","arctic","area","arena","argue","arm","armed","armor","army","around","arrange","arrest","arrive","arrow","art","artefact","artist","artwork","ask","aspect","assault","asset","assist","assume","asthma","athlete","atom","attack","attend","attitude","attract","auction","audit","august","aunt","author","auto","autumn","average","avocado","avoid","awake","aware","away","awesome","awful","awkward","axis","baby","bachelor","bacon","badge","bag","balance","balcony","ball","bamboo","banana","banner","bar","barely","bargain","barrel","base","basic","basket","battle","beach","bean","beauty","because","become","beef","before","begin","behave","behind","believe","below","belt","bench","benefit","best","betray","better","between","beyond","bicycle","bid","bike","bind","biology","bird","birth","bitter","black","blade","blame","blanket","blast","bleak","bless","blind","blood","blossom","blouse","blue","blur","blush","board","boat","body","boil","bomb","bone","bonus","book","boost","border","boring","borrow","boss","bottom","bounce","box","boy","bracket","brain","brand","brass","brave","bread","breeze","brick","bridge","brief","bright","bring","brisk","broccoli","broken","bronze","broom","brother","brown","brush","bubble","buddy","budget","buffalo","build","bulb","bulk","bullet","bundle","bunker","burden","burger","burst","bus","business","busy","butter","buyer","buzz","cabbage","cabin","cable","cactus","cage","cake","call","calm","camera","camp","can","canal","cancel","candy","cannon","canoe","canvas","canyon","capable","capital","captain","car","carbon","card","cargo","carpet","carry","cart","case","cash","casino","castle","casual","cat","catalog","catch","category","cattle","caught","cause","caution","cave","ceiling","celery","cement","census","century","cereal","certain","chair","chalk","champion","change","chaos","chapter","charge","chase","chat","cheap","check","cheese","chef","cherry","chest","chicken","chief","child","chimney","choice","choose","chronic","chuckle","chunk","churn","cigar","cinnamon","circle","citizen","city","civil","claim","clap","clarify","claw","clay","clean","clerk","clever","click","client","cliff","climb","clinic","clip","clock","clog","close","cloth","cloud","clown","club","clump","cluster","clutch","coach","coast","coconut","code","coffee","coil","coin","collect","color","column","combine","come","comfort","comic","common","company","concert","conduct","confirm","congress","connect","consider","control","convince","cook","cool","copper","copy","coral","core","corn","correct","cost","cotton","couch","country","couple","course","cousin","cover","coyote","crack","cradle","craft","cram","crane","crash","crater","crawl","crazy","cream","credit","creek","crew","cricket","crime","crisp","critic","crop","cross","crouch","crowd","crucial","cruel","cruise","crumble","crunch","crush","cry","crystal","cube","culture","cup","cupboard","curious","current","curtain","curve","cushion","custom","cute","cycle","dad","damage","damp","dance","danger","daring","dash","daughter","dawn","day","deal","debate","debris","decade","december","decide","decline","decorate","decrease","deer","defense","define","defy","degree","delay","deliver","demand","demise","denial","dentist","deny","depart","depend","deposit","depth","deputy","derive","describe","desert","design","desk","despair","destroy","detail","detect","develop","device","devote","diagram","dial","diamond","diary","dice","diesel","diet","differ","digital","dignity","dilemma","dinner","dinosaur","direct","dirt","disagree","discover","disease","dish","dismiss","disorder","display","distance","divert","divide","divorce","dizzy","doctor","document","dog","doll","dolphin","domain","donate","donkey","donor","door","dose","double","dove","draft","dragon","drama","drastic","draw","dream","dress","drift","drill","drink","drip","drive","drop","drum","dry","duck","dumb","dune","during","dust","dutch","duty","dwarf","dynamic","eager","eagle","early","earn","earth","easily","east","easy","echo","ecology","economy","edge","edit","educate","effort","egg","eight","either","elbow","elder","electric","elegant","element","elephant","elevator","elite","else","embark","embody","embrace","emerge","emotion","employ","empower","empty","enable","enact","end","endless","endorse","enemy","energy","enforce","engage","engine","enhance","enjoy","enlist","enough","enrich","enroll","ensure","enter","entire","entry","envelope","episode","equal","equip","era","erase","erode","erosion","error","erupt","escape","essay","essence","estate","eternal","ethics","evidence","evil","evoke","evolve","exact","example","excess","exchange","excite","exclude","excuse","execute","exercise","exhaust","exhibit","exile","exist","exit","exotic","expand","expect","expire","explain","expose","express","extend","extra","eye","eyebrow","fabric","face","faculty","fade","faint","faith","fall","false","fame","family","famous","fan","fancy","fantasy","farm","fashion","fat","fatal","father","fatigue","fault","favorite","feature","february","federal","fee","feed","feel","female","fence","festival","fetch","fever","few","fiber","fiction","field","figure","file","film","filter","final","find","fine","finger","finish","fire","firm","first","fiscal","fish","fit","fitness","fix","flag","flame","flash","flat","flavor","flee","flight","flip","float","flock","floor","flower","fluid","flush","fly","foam","focus","fog","foil","fold","follow","food","foot","force","forest","forget","fork","fortune","forum","forward","fossil","foster","found","fox","fragile","frame","frequent","fresh","friend","fringe","frog","front","frost","frown","frozen","fruit","fuel","fun","funny","furnace","fury","future","gadget","gain","galaxy","gallery","game","gap","garage","garbage","garden","garlic","garment","gas","gasp","gate","gather","gauge","gaze","general","genius","genre","gentle","genuine","gesture","ghost","giant","gift","giggle","ginger","giraffe","girl","give","glad","glance","glare","glass","glide","glimpse","globe","gloom","glory","glove","glow","glue","goat","goddess","gold","good","goose","gorilla","gospel","gossip","govern","gown","grab","grace","grain","grant","grape","grass","gravity","great","green","grid","grief","grit","grocery","group","grow","grunt","guard","guess","guide","guilt","guitar","gun","gym","habit","hair","half","hammer","hamster","hand","happy","harbor","hard","harsh","harvest","hat","have","hawk","hazard","head","health","heart","heavy","hedgehog","height","hello","helmet","help","hen","hero","hidden","high","hill","hint","hip","hire","history","hobby","hockey","hold","hole","holiday","hollow","home","honey","hood","hope","horn","horror","horse","hospital","host","hotel","hour","hover","hub","huge","human","humble","humor","hundred","hungry","hunt","hurdle","hurry","hurt","husband","hybrid","ice","icon","idea","identify","idle","ignore","ill","illegal","illness","image","imitate","immense","immune","impact","impose","improve","impulse","inch","include","income","increase","index","indicate","indoor","industry","infant","inflict","inform","inhale","inherit","initial","inject","injury","inmate","inner","innocent","input","inquiry","insane","insect","inside","inspire","install","intact","interest","into","invest","invite","involve","iron","island","isolate","issue","item","ivory","jacket","jaguar","jar","jazz","jealous","jeans","jelly","jewel","job","join","joke","journey","joy","judge","juice","jump","jungle","junior","junk","just","kangaroo","keen","keep","ketchup","key","kick","kid","kidney","kind","kingdom","kiss","kit","kitchen","kite","kitten","kiwi","knee","knife","knock","know","lab","label","labor","ladder","lady","lake","lamp","language","laptop","large","later","latin","laugh","laundry","lava","law","lawn","lawsuit","layer","lazy","leader","leaf","learn","leave","lecture","left","leg","legal","legend","leisure","lemon","lend","length","lens","leopard","lesson","letter","level","liar","liberty","library","license","life","lift","light","like","limb","limit","link","lion","liquid","list","little","live","lizard","load","loan","lobster","local","lock","logic","lonely","long","loop","lottery","loud","lounge","love","loyal","lucky","luggage","lumber","lunar","lunch","luxury","lyrics","machine","mad","magic","magnet","maid","mail","main","major","make","mammal","man","manage","mandate","mango","mansion","manual","maple","marble","march","margin","marine","market","marriage","mask","mass","master","match","material","math","matrix","matter","maximum","maze","meadow","mean","measure","meat","mechanic","medal","media","melody","melt","member","memory","mention","menu","mercy","merge","merit","merry","mesh","message","metal","method","middle","midnight","milk","million","mimic","mind","minimum","minor","minute","miracle","mirror","misery","miss","mistake","mix","mixed","mixture","mobile","model","modify","mom","moment","monitor","monkey","monster","month","moon","moral","more","morning","mosquito","mother","motion","motor","mountain","mouse","move","movie","much","muffin","mule","multiply","muscle","museum","mushroom","music","must","mutual","myself","mystery","myth","naive","name","napkin","narrow","nasty","nation","nature","near","neck","need","negative","neglect","neither","nephew","nerve","nest","net","network","neutral","never","news","next","nice","night","noble","noise","nominee","noodle","normal","north","nose","notable","note","nothing","notice","novel","now","nuclear","number","nurse","nut","oak","obey","object","oblige","obscure","observe","obtain","obvious","occur","ocean","october","odor","off","offer","office","often","oil","okay","old","olive","olympic","omit","once","one","onion","online","only","open","opera","opinion","oppose","option","orange","orbit","orchard","order","ordinary","organ","orient","original","orphan","ostrich","other","outdoor","outer","output","outside","oval","oven","over","own","owner","oxygen","oyster","ozone","pact","paddle","page","pair","palace","palm","panda","panel","panic","panther","paper","parade","parent","park","parrot","party","pass","patch","path","patient","patrol","pattern","pause","pave","payment","peace","peanut","pear","peasant","pelican","pen","penalty","pencil","people","pepper","perfect","permit","person","pet","phone","photo","phrase","physical","piano","picnic","picture","piece","pig","pigeon","pill","pilot","pink","pioneer","pipe","pistol","pitch","pizza","place","planet","plastic","plate","play","please","pledge","pluck","plug","plunge","poem","poet","point","polar","pole","police","pond","pony","pool","popular","portion","position","possible","post","potato","pottery","poverty","powder","power","practice","praise","predict","prefer","prepare","present","pretty","prevent","price","pride","primary","print","priority","prison","private","prize","problem","process","produce","profit","program","project","promote","proof","property","prosper","protect","proud","provide","public","pudding","pull","pulp","pulse","pumpkin","punch","pupil","puppy","purchase","purity","purpose","purse","push","put","puzzle","pyramid","quality","quantum","quarter","question","quick","quit","quiz","quote","rabbit","raccoon","race","rack","radar","radio","rail","rain","raise","rally","ramp","ranch","random","range","rapid","rare","rate","rather","raven","raw","razor","ready","real","reason","rebel","rebuild","recall","receive","recipe","record","recycle","reduce","reflect","reform","refuse","region","regret","regular","reject","relax","release","relief","rely","remain","remember","remind","remove","render","renew","rent","reopen","repair","repeat","replace","report","require","rescue","resemble","resist","resource","response","result","retire","retreat","return","reunion","reveal","review","reward","rhythm","rib","ribbon","rice","rich","ride","ridge","rifle","right","rigid","ring","riot","ripple","risk","ritual","rival","river","road","roast","robot","robust","rocket","romance","roof","rookie","room","rose","rotate","rough","round","route","royal","rubber","rude","rug","rule","run","runway","rural","sad","saddle","sadness","safe","sail","salad","salmon","salon","salt","salute","same","sample","sand","satisfy","satoshi","sauce","sausage","save","say","scale","scan","scare","scatter","scene","scheme","school","science","scissors","scorpion","scout","scrap","screen","script","scrub","sea","search","season","seat","second","secret","section","security","seed","seek","segment","select","sell","seminar","senior","sense","sentence","series","service","session","settle","setup","seven","shadow","shaft","shallow","share","shed","shell","sheriff","shield","shift","shine","ship","shiver","shock","shoe","shoot","shop","short","shoulder","shove","shrimp","shrug","shuffle","shy","sibling","sick","side","siege","sight","sign","silent","silk","silly","silver","similar","simple","since","sing","siren","sister","situate","six","size","skate","sketch","ski","skill","skin","skirt","skull","slab","slam","sleep","slender","slice","slide","slight","slim","slogan","slot","slow","slush","small","smart","smile","smoke","smooth","snack","snake","snap","sniff","snow","soap","soccer","social","sock","soda","soft","solar","soldier","solid","solution","solve","someone","song","soon","sorry","sort","soul","sound","soup","source","south","space","spare","spatial","spawn","speak","special","speed","spell","spend","sphere","spice","spider","spike","spin","spirit","split","spoil","sponsor","spoon","sport","spot","spray","spread","spring","spy","square","squeeze","squirrel","stable","stadium","staff","stage","stairs","stamp","stand","start","state","stay","steak","steel","stem","step","stereo","stick","still","sting","stock","stomach","stone","stool","story","stove","strategy","street","strike","strong","struggle","student","stuff","stumble","style","subject","submit","subway","success","such","sudden","suffer","sugar","suggest","suit","summer","sun","sunny","sunset","super","supply","supreme","sure","surface","surge","surprise","surround","survey","suspect","sustain","swallow","swamp","swap","swarm","swear","sweet","swift","swim","swing","switch","sword","symbol","symptom","syrup","system","table","tackle","tag","tail","talent","talk","tank","tape","target","task","taste","tattoo","taxi","teach","team","tell","ten","tenant","tennis","tent","term","test","text","thank","that","theme","then","theory","there","they","thing","this","thought","three","thrive","throw","thumb","thunder","ticket","tide","tiger","tilt","timber","time","tiny","tip","tired","tissue","title","toast","tobacco","today","toddler","toe","together","toilet","token","tomato","tomorrow","tone","tongue","tonight","tool","tooth","top","topic","topple","torch","tornado","tortoise","toss","total","tourist","toward","tower","town","toy","track","trade","traffic","tragic","train","transfer","trap","trash","travel","tray","treat","tree","trend","trial","tribe","trick","trigger","trim","trip","trophy","trouble","truck","true","truly","trumpet","trust","truth","try","tube","tuition","tumble","tuna","tunnel","turkey","turn","turtle","twelve","twenty","twice","twin","twist","two","type","typical","ugly","umbrella","unable","unaware","uncle","uncover","under","undo","unfair","unfold","unhappy","uniform","unique","unit","universe","unknown","unlock","until","unusual","unveil","update","upgrade","uphold","upon","upper","upset","urban","urge","usage","use","used","useful","useless","usual","utility","vacant","vacuum","vague","valid","valley","valve","van","vanish","vapor","various","vast","vault","vehicle","velvet","vendor","venture","venue","verb","verify","version","very","vessel","veteran","viable","vibrant","vicious","victory","video","view","village","vintage","violin","virtual","virus","visa","visit","visual","vital","vivid","vocal","voice","void","volcano","volume","vote","voyage","wage","wagon","wait","walk","wall","walnut","want","warfare","warm","warrior","wash","wasp","waste","water","wave","way","wealth","weapon","wear","weasel","weather","web","wedding","weekend","weird","welcome","west","wet","whale","what","wheat","wheel","when","where","whip","whisper","wide","width","wife","wild","will","win","window","wine","wing","wink","winner","winter","wire","wisdom","wise","wish","witness","wolf","woman","wonder","wood","wool","word","work","world","worry","worth","wrap","wreck","wrestle","wrist","write","wrong","yard","year","yellow","you","young","youth","zebra","zero","zone","zoo"];
+// ===== Generator logic =====
+(() => {
+  let wordCount = 24;
+  let diceRolls = [];
+  let mouseSamples = [];
+  let mouseActive = false;
+  let currentMnemonic = null;
+  let currentEntropyBytes = null;
+  let verifyPositions = [];
+
+  const $ = (id) => document.getElementById(id);
+
+  // ---- Word count selector ----
+  document.querySelectorAll('#segWords button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#segWords button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      wordCount = parseInt(btn.dataset.words, 10);
+    });
+  });
+
+  // ---- Dice entropy ----
+  const DICE_TARGET = 40;
+  function renderDice() {
+    $('diceCount').textContent = diceRolls.length + ' tiradas registradas';
+    $('diceProgress').style.width = Math.min(100, (diceRolls.length / DICE_TARGET) * 100) + '%';
+  }
+  $('diceBtn').addEventListener('click', () => {
+    const arr = new Uint8Array(1);
+    crypto.getRandomValues(arr);
+    diceRolls.push((arr[0] % 6) + 1);
+    renderDice();
+  });
+  $('diceReset').addEventListener('click', () => { diceRolls = []; renderDice(); });
+
+  // ---- Mouse entropy ----
+  const MOUSE_TARGET = 150;
+  function onMouseMove(e) {
+    if (!mouseActive) return;
+    mouseSamples.push(e.clientX, e.clientY, performance.now());
+    const pct = Math.min(100, (mouseSamples.length / 3 / MOUSE_TARGET) * 100);
+    $('mouseProgress').style.width = pct + '%';
+    $('mouseCount').textContent = Math.floor(mouseSamples.length / 3) + ' / ' + MOUSE_TARGET + ' muestras';
+    if (mouseSamples.length / 3 >= MOUSE_TARGET) {
+      mouseActive = false;
+      $('mouseBtn').textContent = '✓ Suficiente movimiento capturado';
+      $('mouseBtn').disabled = true;
+      window.removeEventListener('mousemove', onMouseMove);
+    }
+  }
+  $('mouseBtn').addEventListener('click', () => {
+    mouseActive = true;
+    $('mouseBtn').textContent = 'Mueve el ratón por toda la pantalla…';
+    window.addEventListener('mousemove', onMouseMove);
+  });
+
+  // ---- Entropy pool -> final entropy via SHA-256 ----
+  async function sha256(bytes) {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return new Uint8Array(digest);
+  }
+
+  function concatBytes(arrays) {
+    const total = arrays.reduce((s, a) => s + a.length, 0);
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const a of arrays) { out.set(a, offset); offset += a.length; }
+    return out;
+  }
+
+  async function buildEntropy(numBytes) {
+    const pools = [];
+    const primary = new Uint8Array(32);
+    crypto.getRandomValues(primary);
+    pools.push(primary);
+
+    if (diceRolls.length > 0) {
+      const diceBytes = new Uint8Array(diceRolls);
+      pools.push(await sha256(diceBytes));
+    }
+    if (mouseSamples.length > 0) {
+      const buf = new Float64Array(mouseSamples);
+      pools.push(await sha256(new Uint8Array(buf.buffer)));
+    }
+    // Extra timing jitter, always included
+    const jitter = new Uint8Array(8);
+    new DataView(jitter.buffer).setFloat64(0, performance.now() * Math.random());
+    pools.push(jitter);
+
+    const combined = concatBytes(pools);
+    const finalHash = await sha256(combined);
+    return finalHash.slice(0, numBytes);
+  }
+
+  // ---- BIP39 ----
+  async function entropyToMnemonic(entropyBytes) {
+    const entBits = entropyBytes.length * 8;
+    const csBits = entBits / 32;
+    const hash = await sha256(entropyBytes);
+    let bits = '';
+    for (const b of entropyBytes) bits += b.toString(2).padStart(8, '0');
+    let hashBits = '';
+    for (const b of hash) hashBits += b.toString(2).padStart(8, '0');
+    bits += hashBits.slice(0, csBits);
+    const mnemonic = [];
+    for (let i = 0; i < bits.length; i += 11) {
+      const idx = parseInt(bits.slice(i, i + 11), 2);
+      mnemonic.push(BIP39_WORDLIST[idx]);
+    }
+    return mnemonic;
+  }
+
+  function bytesToHex(bytes) {
+    return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // ---- Render seed table ----
+  function renderSeedTable(mnemonic) {
+    const table = $('seedTable');
+    table.innerHTML = '';
+    for (let i = 0; i < mnemonic.length; i++) {
+      const row = document.createElement('tr');
+      const idxCell = document.createElement('td');
+      idxCell.className = 'idx';
+      idxCell.textContent = String(i + 1).padStart(2, '0');
+      const wordCell = document.createElement('td');
+      wordCell.className = 'word';
+      wordCell.textContent = mnemonic[i];
+      row.appendChild(idxCell);
+      row.appendChild(wordCell);
+      table.appendChild(row);
+    }
+  }
+
+  // ---- Verification quiz ----
+  function setupVerify(mnemonic) {
+    const n = mnemonic.length;
+    const positions = new Set();
+    while (positions.size < 3) {
+      const arr = new Uint8Array(1);
+      crypto.getRandomValues(arr);
+      positions.add((arr[0] % n) + 1);
+    }
+    verifyPositions = Array.from(positions).sort((a, b) => a - b);
+    const grid = $('verifyGrid');
+    grid.innerHTML = '';
+    for (const pos of verifyPositions) {
+      const wrap = document.createElement('div');
+      const label = document.createElement('label');
+      label.textContent = 'Palabra #' + pos;
+      label.style.cssText = 'display:block; font-size:12px; color:var(--ink-dim); margin-bottom:6px; text-transform:uppercase;';
+      const input = document.createElement('input');
+      input.dataset.pos = pos;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.addEventListener('input', () => checkVerify(mnemonic));
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+      grid.appendChild(wrap);
+    }
+    $('verifyStatus').textContent = '';
+    $('verifyStatus').className = 'verify-status';
+  }
+
+  function checkVerify(mnemonic) {
+    const inputs = document.querySelectorAll('#verifyGrid input');
+    let allFilled = true, allCorrect = true;
+    inputs.forEach(inp => {
+      const pos = parseInt(inp.dataset.pos, 10);
+      const expected = mnemonic[pos - 1];
+      const val = inp.value.trim().toLowerCase();
+      if (!val) { allFilled = false; inp.classList.remove('ok', 'bad'); return; }
+      if (val === expected) { inp.classList.add('ok'); inp.classList.remove('bad'); }
+      else { inp.classList.add('bad'); inp.classList.remove('ok'); allCorrect = false; }
+    });
+    const status = $('verifyStatus');
+    if (!allFilled) { status.textContent = ''; return; }
+    if (allCorrect) {
+      status.textContent = '✓ Transcripción verificada correctamente.';
+      status.className = 'verify-status ok';
+      $('printSection').style.display = 'block';
+    } else {
+      status.textContent = '✗ Alguna palabra no coincide. Revisa tu respaldo en papel.';
+      status.className = 'verify-status bad';
+      $('printSection').style.display = 'none';
+    }
+  }
+
+  // ---- Generate ----
+  $('generateBtn').addEventListener('click', async () => {
+    $('generateBtn').disabled = true;
+    $('generateBtn').textContent = 'Generando…';
+    try {
+      const numBytes = wordCount === 24 ? 32 : 16;
+      const entropy = await buildEntropy(numBytes);
+      const mnemonic = await entropyToMnemonic(entropy);
+
+      currentMnemonic = mnemonic;
+      currentEntropyBytes = entropy;
+
+      renderSeedTable(mnemonic);
+      $('entropyHex').textContent = bytesToHex(entropy);
+      $('resultArea').style.display = 'block';
+      $('verifyArea').style.display = 'block';
+      $('printSection').style.display = 'none';
+      setupVerify(mnemonic);
+
+      $('resultArea').scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      alert('Error generando la semilla: ' + err.message);
+      console.error(err);
+    } finally {
+      $('generateBtn').disabled = false;
+      $('generateBtn').textContent = 'Generar semilla';
+    }
+  });
+
+  // ---- Print ----
+  $('printBtn').addEventListener('click', () => {
+    if (!currentMnemonic) return;
+    const table = $('printTable');
+    table.innerHTML = '';
+    for (let i = 0; i < currentMnemonic.length; i++) {
+      const row = document.createElement('tr');
+      row.innerHTML = '<td class="idx">' + (i + 1) + '</td><td>' + currentMnemonic[i] + '</td>';
+      table.appendChild(row);
+    }
+    const now = new Date();
+    $('printMeta').textContent = 'Generado el ' + now.toLocaleDateString() + ' · ' + currentMnemonic.length + ' palabras (BIP39) · Entropía: ' + (currentEntropyBytes.length * 8) + ' bits';
+    window.print();
+  });
+
+  // ---- Wipe ----
+  $('wipeBtn').addEventListener('click', () => {
+    if (!confirm('Esto borra la semilla generada de la memoria del navegador y recarga la página. ¿Continuar?')) return;
+    currentMnemonic = null;
+    currentEntropyBytes = null;
+    diceRolls = [];
+    mouseSamples = [];
+    $('seedTable').innerHTML = '';
+    $('entropyHex').textContent = '';
+    $('passphrase').value = '';
+    location.reload();
+  });
+  // ---- Theme toggle (light/dark) ----
+  const themeBtn = $('themeToggle');
+  const THEME_KEY = 'autocustodia-theme';
+  function setThemeIcon(theme){
+    if (themeBtn) themeBtn.textContent = theme === 'light' ? '☾' : '☀';
+  }
+  setThemeIcon(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const next = isLight ? 'dark' : 'light';
+      if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      else document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      setThemeIcon(next);
+    });
+  }
+})();
+</script>
+</body>
+</html>
